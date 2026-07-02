@@ -440,6 +440,101 @@ body {
   display: none;
 }
 
+.cm-kyc-nav-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.62rem 0.28rem 0.5rem;
+  min-height: 2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 124, 89, 0.35);
+  background: linear-gradient(
+    135deg,
+    rgba(74, 124, 89, 0.14) 0%,
+    rgba(212, 165, 116, 0.12) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 1px 2px rgba(13, 40, 24, 0.08);
+  color: var(--ed-color-forest, #1a3d2e);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.cm-kyc-nav-badge:hover {
+  border-color: rgba(74, 124, 89, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 2px 8px rgba(74, 124, 89, 0.18);
+  transform: translateY(-1px);
+}
+
+.cm-kyc-nav-badge__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: rgba(74, 124, 89, 0.16);
+  color: var(--ed-color-moss, #4a7c59);
+  flex-shrink: 0;
+}
+
+.cm-kyc-nav-badge__label {
+  font-family: var(--cm-font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.cm-kyc-nav-badge--compact .cm-kyc-nav-badge__label {
+  display: none;
+}
+
+.cm-kyc-nav-badge--menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin: 0 0 0.85rem;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.cm-kyc-nav-badge--menu .cm-kyc-nav-badge__hint {
+  flex: 1 1 100%;
+  margin: 0;
+  padding-left: 1.65rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--ed-color-ink-muted, rgba(16, 16, 16, 0.62));
+}
+
+@media (min-width: 640px) {
+  .cm-kyc-nav-badge {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 639px) {
+  .cm-site-header-actions .cm-kyc-nav-badge {
+    padding-inline: 0.42rem;
+    min-width: 2rem;
+    justify-content: center;
+  }
+
+  .cm-site-header-actions .cm-kyc-nav-badge__label {
+    display: none;
+  }
+}
+
 @media (min-width: 640px) {
   .cm-account-link {
     display: inline-flex;

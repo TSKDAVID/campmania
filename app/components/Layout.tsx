@@ -16,6 +16,7 @@ interface LayoutProps {
   footer: Promise<FooterQuery | null>;
   header: HeaderQuery;
   isLoggedIn: Promise<boolean>;
+  kycVerified: Promise<boolean>;
   publicStoreDomain: string;
   children: React.ReactNode;
 }
@@ -25,6 +26,7 @@ export function Layout({
   footer: _footer,
   header,
   isLoggedIn,
+  kycVerified,
   publicStoreDomain,
   children,
 }: LayoutProps) {
@@ -35,6 +37,7 @@ export function Layout({
         header={header}
         publicStoreDomain={publicStoreDomain}
         isLoggedIn={isLoggedIn}
+        kycVerified={kycVerified}
       />
       <div className="cm-site-shell">
         <div className="cm-site-top">
@@ -42,6 +45,7 @@ export function Layout({
             header={header}
             cart={cart}
             isLoggedIn={isLoggedIn}
+            kycVerified={kycVerified}
             publicStoreDomain={publicStoreDomain}
           />
           <SiteTopHeightSync />
@@ -71,7 +75,8 @@ function MobileMenuAside({
   header,
   publicStoreDomain,
   isLoggedIn,
-}: Pick<LayoutProps, 'header' | 'publicStoreDomain' | 'isLoggedIn'>) {
+  kycVerified,
+}: Pick<LayoutProps, 'header' | 'publicStoreDomain' | 'isLoggedIn' | 'kycVerified'>) {
   return (
     <Aside type="mobile" heading="MENU">
       <HeaderMenu
@@ -80,6 +85,7 @@ function MobileMenuAside({
         primaryDomainUrl={header.shop.primaryDomain.url}
         publicStoreDomain={publicStoreDomain}
         isLoggedIn={isLoggedIn}
+        kycVerified={kycVerified}
       />
     </Aside>
   );

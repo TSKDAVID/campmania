@@ -12,6 +12,8 @@ import {
 } from 'react-router';
 import type {Route} from './+types/root';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
+import {isKycVerified} from '~/lib/trailrent/kyc';
+import {loadLoggedInCustomerKycTags} from '~/lib/trailrent/kyc-tags';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import kycCheckoutStyles from '~/styles/kyc-checkout.css?url';
@@ -158,8 +160,25 @@ function loadDeferredData({context}: Route.LoaderArgs) {
   return {
     cart: cart.get(),
     isLoggedIn: customerAccount.isLoggedIn(),
+    kycVerified: resolveKycVerified(context),
     footer,
   };
+}
+
+async function resolveKycVerified(context: Route.LoaderArgs['context']) {
+  try {
+    const loggedIn = await context.customerAccount.isLoggedIn();
+    if (!loggedIn) return false;
+
+    const {tags} = await loadLoggedInCustomerKycTags({
+      customerAccount: context.customerAccount,
+      env: context.env,
+    });
+    return isKycVerified(tags);
+  } catch (error) {
+    console.error('KYC nav badge lookup failed', error);
+    return false;
+  }
 }
 
 export function Layout({children}: {children?: React.ReactNode}) {

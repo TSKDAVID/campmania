@@ -25,6 +25,8 @@ const translations = {
       search: 'ძიება',
       openMenu: 'მენიუს გახსნა',
       closeMenu: 'მენიუს დახურვა',
+      kycVerified: 'დადასტურებული',
+      kycVerifiedHint: 'თქვენი ვინაობა Didit-ით დადასტურებულია',
     },
     hero: {
       eyebrow: 'საქართველოს ბუნებაში',
@@ -483,6 +485,8 @@ const translations = {
       search: 'Search',
       openMenu: 'Open menu',
       closeMenu: 'Close menu',
+      kycVerified: 'Verified',
+      kycVerifiedHint: 'Your identity is verified with Didit',
     },
     hero: {
       eyebrow: 'Explore Georgia',

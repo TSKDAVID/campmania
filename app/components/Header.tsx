@@ -11,6 +11,10 @@ import {
 import type {HeaderQuery, CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {LanguageSwitcher} from '~/components/trailrent/HomeSections';
+import {
+  KycVerifiedMenuBadge,
+  KycVerifiedNavBadge,
+} from '~/components/trailrent/KycVerifiedNavBadge';
 import {IconBag, IconMenu, IconSearch, IconX} from '~/components/trailrent/Icons';
 import {useLocale} from '~/providers/LocaleProvider';
 import {countVisibleCartLines} from '~/lib/trailrent/cart-display';
@@ -19,6 +23,7 @@ interface HeaderProps {
   header: HeaderQuery;
   cart: Promise<CartApiQueryFragment | null>;
   isLoggedIn: Promise<boolean>;
+  kycVerified: Promise<boolean>;
   publicStoreDomain: string;
 }
 
@@ -225,6 +230,7 @@ function HeaderDesktopNav({items}: {items: NavItem[]}) {
 
 export function Header({
   isLoggedIn,
+  kycVerified,
   cart,
 }: HeaderProps) {
   const {translations: tr} = useLocale();
@@ -248,6 +254,7 @@ export function Header({
             </div>
             <div className="cm-site-header-actions">
               <LanguageSwitcher />
+              <KycVerifiedNavBadge kycVerified={kycVerified} />
               <AccountLink isLoggedIn={isLoggedIn} />
               <CartToggle cart={cart} />
               <HeaderMenuMobileToggle />
@@ -262,12 +269,14 @@ export function Header({
 export function HeaderMenu({
   viewport,
   isLoggedIn,
+  kycVerified,
 }: {
   menu?: HeaderProps['header']['menu'];
   primaryDomainUrl?: string;
   viewport: Viewport;
   publicStoreDomain?: string;
   isLoggedIn?: Promise<boolean>;
+  kycVerified?: Promise<boolean>;
 }) {
   const {close} = useAside();
   const {translations: tr} = useLocale();
@@ -277,6 +286,13 @@ export function HeaderMenu({
 
   return (
     <nav className="cm-mobile-nav" id="cm-mobile-nav" role="navigation">
+      {kycVerified ? (
+        <Suspense fallback={null}>
+          <Await resolve={kycVerified}>
+            {(verified) => (verified ? <KycVerifiedMenuBadge /> : null)}
+          </Await>
+        </Suspense>
+      ) : null}
       {navItems.map((item) => (
         <NavLink
           key={item.id}
