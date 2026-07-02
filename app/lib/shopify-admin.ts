@@ -388,5 +388,9 @@ export async function applyKycCustomerUpdate(
     });
   }
 
-  await adminCustomerUpdateMetafields(env, customerId, metafields);
+  try {
+    await adminCustomerUpdateMetafields(env, customerId, metafields);
+  } catch (error) {
+    console.error('KYC customer metafield update failed (tags still applied)', error);
+  }
 }

@@ -142,7 +142,7 @@ export function RentalSecurityPanel({
 
     const poll = async () => {
       try {
-        const response = await fetch('/api/kyc/status');
+        const response = await fetch('/api/kyc/status?sync=1');
         if (!response.ok) return;
         const status = (await response.json()) as KycStatusResponse;
         if (cancelled) return;

@@ -42,8 +42,9 @@ export function kycTagsForDiditStatus(status: string): {
   add: string[];
   remove: string[];
 } {
+  const normalized = normalizeDiditStatus(status);
   const allKyc = [...KYC_STATUS_TAGS];
-  switch (status) {
+  switch (normalized) {
     case 'Approved':
       return {
         add: [KYC_VERIFIED_TAG],
@@ -64,4 +65,18 @@ export function kycTagsForDiditStatus(status: string): {
     default:
       return {add: [], remove: []};
   }
+}
+
+/** Map Didit API / webhook status strings to canonical labels. */
+export function normalizeDiditStatus(status: unknown): string {
+  if (typeof status !== 'string' || !status.trim()) return '';
+  const value = status.trim();
+  const lower = value.toLowerCase();
+
+  if (lower === 'approved') return 'Approved';
+  if (lower === 'declined') return 'Declined';
+  if (lower === 'in review') return 'In Review';
+  if (lower === 'kyc expired' || lower === 'expired') return 'Kyc Expired';
+
+  return value;
 }

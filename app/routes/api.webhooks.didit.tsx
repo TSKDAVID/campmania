@@ -5,7 +5,7 @@ import {
 } from '~/lib/didit/idempotency';
 import {verifyDiditWebhook} from '~/lib/didit/webhook';
 import {applyKycCustomerUpdate, isAdminApiConfigured} from '~/lib/shopify-admin';
-import {kycTagsForDiditStatus} from '~/lib/trailrent/kyc';
+import {kycTagsForDiditStatus, normalizeDiditStatus} from '~/lib/trailrent/kyc';
 
 function normalizeVendorCustomerId(vendorData: unknown): string | null {
   if (typeof vendorData !== 'string' || !vendorData.trim()) return null;
@@ -39,7 +39,7 @@ export async function action({request, context}: Route.ActionArgs) {
   }
 
   const customerId = normalizeVendorCustomerId(event.vendor_data);
-  const status = typeof event.status === 'string' ? event.status : '';
+  const status = normalizeDiditStatus(event.status);
   const sessionId =
     typeof event.session_id === 'string' ? event.session_id : undefined;
 

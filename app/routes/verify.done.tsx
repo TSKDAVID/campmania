@@ -42,7 +42,7 @@ export default function VerifyDoneRoute() {
 
     const poll = async () => {
       try {
-        const response = await fetch('/api/kyc/status');
+        const response = await fetch('/api/kyc/status?sync=1');
         if (!response.ok || cancelled) return;
         const next = (await response.json()) as KycStatusResponse;
         if (cancelled) return;

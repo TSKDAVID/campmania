@@ -89,6 +89,18 @@ npx shopify hydrogen deploy --env production
 
 Until you redeploy, `/api/kyc/health` may show all `false` even after a successful `env push`.
 
+### Webhook URL must be publicly reachable
+
+Didit **does not follow redirects**. Your Oxygen preview URL (`*.o2.myshopify.dev`) may return **302 → Shopify staff login** for unauthenticated requests (including Didit webhooks). Check Didit → webhook deliveries: `response_status` must be **200**, not 302.
+
+**Fix for production webhooks:** connect a **public custom domain** to the Hydrogen storefront (no staff-auth wall) and register:
+
+```
+https://your-public-domain.com/api/webhooks/didit
+```
+
+Until then, the storefront **polls Didit** via `/api/kyc/status?sync=1` after verification and applies `kyc:verified` without waiting for the webhook.
+
 ## 4. Register Didit webhook (already done if you used the script)
 
 ```bash

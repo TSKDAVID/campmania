@@ -14,6 +14,7 @@ import {
   isRentalBlocked,
 } from '~/lib/trailrent/kyc';
 import {loadLoggedInCustomerKycTags} from '~/lib/trailrent/kyc-tags';
+import {syncKycFromDiditSession} from '~/lib/trailrent/kyc-sync';
 
 function jsonResponse(
   request: Request,
@@ -41,6 +42,21 @@ export async function loader({request, context}: Route.LoaderArgs) {
 
   let tags: string[] = [];
 
+  const loggedIn = await context.customerAccount.isLoggedIn();
+
+  if (loggedIn && url.searchParams.get('sync') === '1') {
+    const syncResult = await syncKycFromDiditSession(context);
+    return jsonResponse(request, {
+      verified: syncResult.verified,
+      blocked: syncResult.blocked,
+      status: syncResult.status,
+      loggedIn: syncResult.loggedIn,
+      diditStatus: syncResult.diditStatus ?? null,
+      synced: syncResult.synced,
+      syncError: syncResult.syncError ?? null,
+    });
+  }
+
   if (requestedCustomerId) {
     const extensionOk = isCheckoutExtensionAuthorized(
       request,
@@ -63,7 +79,6 @@ export async function loader({request, context}: Route.LoaderArgs) {
   }
 
   const status = getKycCheckoutStatus(tags);
-  const loggedIn = await context.customerAccount.isLoggedIn();
 
   return jsonResponse(request, {
     verified: isKycVerified(tags),
