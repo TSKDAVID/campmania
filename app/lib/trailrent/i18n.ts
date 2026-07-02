@@ -315,9 +315,16 @@ const translations = {
     },
     kyc: {
       doneTitle: 'ვერიფიკაცია დასრულდა',
+      doneTitleVerified: 'თქვენი ID დადასტურებულია',
+      doneProcessing: 'ანგარიშის განახლება…',
       doneBody:
         'დაბრუნდით კალათაში — გადახდა გაიხსნება, როცა Didit დაადასტურებს თქვენს ვინაობას.',
+      doneBodyVerified:
+        'თქვენი ანგარიში დადასტურებულია. მომავალ ქირებზე ID ვერიფიკაცია აღარ დაგჭირდებათ.',
+      doneBodyInReview:
+        'ვერიფიკაცია მიმდინარეობს. დაელოდეთ რამდენიმე წამს ან დაბრუნდით კალათაში.',
       backToCart: 'კალათაში დაბრუნება',
+      backToCartVerified: 'გადახდის გაგრძელება',
       identityVerified: 'ID დადასტურებული',
       checkoutNotice:
         'ქირამდე აირჩევთ: ID ვერიფიკაცია (0 ₾ დეპოზიტი) ან უზრუნველყოფის დეპოზიტი.',
@@ -335,6 +342,8 @@ const translations = {
       pathDepositPhase2:
         'ბარათზე ბლოკირება მოგვიანებით დაემატება — ახლა დეპოზიტი checkout-ზე აისახება.',
       verifiedBadge: 'ID დადასტურებული',
+      verifiedPersist:
+        'თქვენი ID უკვე დადასტურებულია — მომავალ ქირებზე ხელახალი ვერიფიკაცია არ სჭირდება.',
       startVerification: 'ვერიფიკაციის გახსნა',
       verificationPending:
         'დაასრულეთ ვერიფიკაცია ფანჯარაში, შემდეგ დაბრუნდით აქ.',
@@ -765,9 +774,16 @@ const translations = {
     },
     kyc: {
       doneTitle: 'Verification complete',
+      doneTitleVerified: 'Your identity is verified',
+      doneProcessing: 'Updating your account…',
       doneBody:
         'Return to your cart — checkout unlocks once Didit confirms your identity.',
+      doneBodyVerified:
+        'Your account is verified. You will not need to verify again for future rentals.',
+      doneBodyInReview:
+        'Verification is still processing. Wait a few seconds or return to your cart.',
       backToCart: 'Back to cart',
+      backToCartVerified: 'Continue to checkout',
       identityVerified: 'Identity verified',
       checkoutNotice:
         'Before checkout, choose ID verification (0 GEL deposit) or a security deposit.',
@@ -784,6 +800,8 @@ const translations = {
       pathDepositPhase2:
         'Card authorization hold will be added later — deposit is noted at checkout for now.',
       verifiedBadge: 'Identity verified',
+      verifiedPersist:
+        'Your ID is already verified — you will not be asked to verify again.',
       startVerification: 'Open verification',
       verificationPending:
         'Complete verification in the window, then return here.',

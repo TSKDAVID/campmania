@@ -1,7 +1,7 @@
 import type {Route} from './+types/api.kyc.status';
 import {
   adminGetCustomerTags,
-  applyKycCustomerUpdate,
+  isAdminApiConfigured,
 } from '~/lib/shopify-admin';
 import {
   corsPreflight,
@@ -13,16 +13,7 @@ import {
   isKycVerified,
   isRentalBlocked,
 } from '~/lib/trailrent/kyc';
-import {parseCustomerTags} from '~/lib/trailrent/loyalty';
-
-const CUSTOMER_TAGS_QUERY = `#graphql
-  query KycStatusCustomer {
-    customer {
-      id
-      tags
-    }
-  }
-` as const;
+import {loadLoggedInCustomerKycTags} from '~/lib/trailrent/kyc-tags';
 
 function jsonResponse(
   request: Request,
@@ -37,16 +28,6 @@ function normalizeCustomerId(value: string | null): string | null {
   if (value.startsWith('gid://shopify/Customer/')) return value;
   if (/^\d+$/.test(value)) return `gid://shopify/Customer/${value}`;
   return null;
-}
-
-async function readTagsFromCustomerAccount(
-  context: Route.LoaderArgs['context'],
-): Promise<string[]> {
-  const loggedIn = await context.customerAccount.isLoggedIn();
-  if (!loggedIn) return [];
-
-  const {data} = await context.customerAccount.query(CUSTOMER_TAGS_QUERY);
-  return parseCustomerTags(data?.customer?.tags);
 }
 
 export async function loader({request, context}: Route.LoaderArgs) {
@@ -66,17 +47,19 @@ export async function loader({request, context}: Route.LoaderArgs) {
       context.env.CHECKOUT_EXTENSION_SECRET,
     );
 
-    if (extensionOk && context.env.SHOPIFY_ADMIN_API_ACCESS_TOKEN) {
+    if (extensionOk && isAdminApiConfigured(context.env)) {
       try {
         tags = await adminGetCustomerTags(context.env, requestedCustomerId);
       } catch {
         tags = [];
       }
     } else {
-      tags = await readTagsFromCustomerAccount(context);
+      const result = await loadLoggedInCustomerKycTags(context);
+      tags = result.tags;
     }
   } else {
-    tags = await readTagsFromCustomerAccount(context);
+    const result = await loadLoggedInCustomerKycTags(context);
+    tags = result.tags;
   }
 
   const status = getKycCheckoutStatus(tags);

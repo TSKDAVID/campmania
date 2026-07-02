@@ -192,6 +192,12 @@ export function RentalSecurityPanel({
     [cart, depositTotal, sessionId],
   );
 
+  useEffect(() => {
+    if (!verified || path === 'kyc') return;
+    setPath('kyc');
+    persistAttributes('kyc');
+  }, [verified, path, persistAttributes]);
+
   function handlePathChange(next: RentalSecurityPath) {
     setPath(next);
     setError(null);
@@ -256,94 +262,101 @@ export function RentalSecurityPanel({
         <IconShield size={16} className="shrink-0 text-moss" aria-hidden />
         {tr.kyc.paymentTitle}
       </h4>
-      <p className="text-sm text-muted">{tr.kyc.paymentIntro}</p>
+      {!verified ? (
+        <p className="text-sm text-muted">{tr.kyc.paymentIntro}</p>
+      ) : null}
 
       {verified ? (
-        <p className="cm-rental-security__verified">{tr.kyc.verifiedBadge}</p>
-      ) : null}
+        <div className="cm-rental-security__verified-block">
+          <p className="cm-rental-security__verified">{tr.kyc.verifiedBadge}</p>
+          <p className="text-sm text-muted">{tr.kyc.verifiedPersist}</p>
+        </div>
+      ) : (
+        <>
+          <fieldset className="cm-rental-security__choices">
+            <legend className="sr-only">{tr.kyc.paymentTitle}</legend>
 
-      <fieldset className="cm-rental-security__choices">
-        <legend className="sr-only">{tr.kyc.paymentTitle}</legend>
+            <label className={`cm-rental-security__choice${path === 'kyc' ? ' is-selected' : ''}`}>
+              <input
+                type="radio"
+                name="rental_security_path"
+                value="kyc"
+                checked={path === 'kyc'}
+                onChange={() => handlePathChange('kyc')}
+              />
+              <span>
+                <strong>{tr.kyc.pathKycTitle}</strong>
+                <span className="block text-sm text-muted">{tr.kyc.pathKycBody}</span>
+              </span>
+            </label>
 
-        <label className={`cm-rental-security__choice${path === 'kyc' ? ' is-selected' : ''}`}>
-          <input
-            type="radio"
-            name="rental_security_path"
-            value="kyc"
-            checked={path === 'kyc'}
-            onChange={() => handlePathChange('kyc')}
-          />
-          <span>
-            <strong>{tr.kyc.pathKycTitle}</strong>
-            <span className="block text-sm text-muted">{tr.kyc.pathKycBody}</span>
-          </span>
-        </label>
+            <label
+              className={`cm-rental-security__choice${path === 'deposit' ? ' is-selected' : ''}`}
+            >
+              <input
+                type="radio"
+                name="rental_security_path"
+                value="deposit"
+                checked={path === 'deposit'}
+                onChange={() => handlePathChange('deposit')}
+              />
+              <span>
+                <strong>{tr.kyc.pathDepositTitle}</strong>
+                <span className="block text-sm text-muted">{tr.kyc.pathDepositBody}</span>
+                <span className="block text-sm">
+                  {tr.kyc.depositTotal}: {formatDepositGel(depositTotal)}
+                </span>
+                <span className="block text-xs text-muted">{tr.kyc.pathDepositPhase2}</span>
+              </span>
+            </label>
+          </fieldset>
 
-        <label
-          className={`cm-rental-security__choice${path === 'deposit' ? ' is-selected' : ''}`}
-        >
-          <input
-            type="radio"
-            name="rental_security_path"
-            value="deposit"
-            checked={path === 'deposit'}
-            onChange={() => handlePathChange('deposit')}
-          />
-          <span>
-            <strong>{tr.kyc.pathDepositTitle}</strong>
-            <span className="block text-sm text-muted">{tr.kyc.pathDepositBody}</span>
-            <span className="block text-sm">
-              {tr.kyc.depositTotal}: {formatDepositGel(depositTotal)}
-            </span>
-            <span className="block text-xs text-muted">{tr.kyc.pathDepositPhase2}</span>
-          </span>
-        </label>
-      </fieldset>
-
-      {path === 'kyc' && !verified ? (
-        <div className="cm-rental-security__kyc-actions">
-          {!loggedIn ? (
-            <p className="text-sm">
-              <Link
-                to={`/account/login?return_to=${encodeURIComponent('/cart')}`}
-                className="text-moss underline"
-              >
-                {tr.kyc.signIn}
-              </Link>
-              {' — '}
-              {tr.kyc.loginRequired}
-            </p>
-          ) : (
-            <>
-              <button
-                type="button"
-                className="tr-btn-secondary cm-rental-security__verify-btn"
-                onClick={handleStartVerification}
-                disabled={loadingSession}
-              >
-                {loadingSession ? tr.account.saving : tr.kyc.startVerification}
-              </button>
-              {sessionUrl ? (
-                <p className="text-sm text-muted">
-                  <a
-                    href={sessionUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+          {path === 'kyc' ? (
+            <div className="cm-rental-security__kyc-actions">
+              {!loggedIn ? (
+                <p className="text-sm">
+                  <Link
+                    to={`/account/login?return_to=${encodeURIComponent('/cart')}`}
                     className="text-moss underline"
                   >
-                    {tr.kyc.startVerification}
-                  </a>
+                    {tr.kyc.signIn}
+                  </Link>
                   {' — '}
-                  {tr.kyc.verificationPending}
+                  {tr.kyc.loginRequired}
                 </p>
-              ) : null}
-              {kycStatus === 'in_review' ? (
-                <p className="text-sm text-muted">{tr.kyc.verificationPending}</p>
-              ) : null}
-            </>
-          )}
-        </div>
-      ) : null}
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="tr-btn-secondary cm-rental-security__verify-btn"
+                    onClick={handleStartVerification}
+                    disabled={loadingSession}
+                  >
+                    {loadingSession ? tr.account.saving : tr.kyc.startVerification}
+                  </button>
+                  {sessionUrl ? (
+                    <p className="text-sm text-muted">
+                      <a
+                        href={sessionUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-moss underline"
+                      >
+                        {tr.kyc.startVerification}
+                      </a>
+                      {' — '}
+                      {tr.kyc.verificationPending}
+                    </p>
+                  ) : null}
+                  {kycStatus === 'in_review' ? (
+                    <p className="text-sm text-muted">{tr.kyc.verificationPending}</p>
+                  ) : null}
+                </>
+              )}
+            </div>
+          ) : null}
+        </>
+      )}
 
       {error ? (
         <p className="cm-rental-security__error" role="alert">

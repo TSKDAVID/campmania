@@ -4,7 +4,7 @@ import {
   markDiditEventProcessed,
 } from '~/lib/didit/idempotency';
 import {verifyDiditWebhook} from '~/lib/didit/webhook';
-import {applyKycCustomerUpdate} from '~/lib/shopify-admin';
+import {applyKycCustomerUpdate, isAdminApiConfigured} from '~/lib/shopify-admin';
 import {kycTagsForDiditStatus} from '~/lib/trailrent/kyc';
 
 function normalizeVendorCustomerId(vendorData: unknown): string | null {
@@ -43,7 +43,7 @@ export async function action({request, context}: Route.ActionArgs) {
   const sessionId =
     typeof event.session_id === 'string' ? event.session_id : undefined;
 
-  if (customerId && context.env.SHOPIFY_ADMIN_API_ACCESS_TOKEN) {
+  if (customerId && isAdminApiConfigured(context.env)) {
     const {add, remove} = kycTagsForDiditStatus(status);
 
     if (add.length || remove.length || status) {
@@ -58,6 +58,10 @@ export async function action({request, context}: Route.ActionArgs) {
         console.error('Didit webhook customer update failed', error);
       }
     }
+  } else if (customerId) {
+    console.error(
+      'Didit webhook: Admin API not configured — customer tags were not updated',
+    );
   }
 
   if (eventId) {

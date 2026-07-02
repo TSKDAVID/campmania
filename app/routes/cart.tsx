@@ -9,16 +9,8 @@ import {
   isKycVerified,
   isRentalBlocked,
 } from '~/lib/trailrent/kyc';
-import {parseCustomerTags} from '~/lib/trailrent/loyalty';
+import {loadLoggedInCustomerKycTags} from '~/lib/trailrent/kyc-tags';
 import type {CartLine} from '~/components/CartLineItem';
-
-const CUSTOMER_TAGS_QUERY = `#graphql
-  query CartKycCustomer {
-    customer {
-      tags
-    }
-  }
-` as const;
 
 export const meta: Route.MetaFunction = () => {
   return [{title: `Campmania | Cart`}];
@@ -127,8 +119,10 @@ export async function loader({context}: Route.LoaderArgs) {
   let kycBlocked = false;
 
   if (isLoggedIn) {
-    const {data} = await customerAccount.query(CUSTOMER_TAGS_QUERY);
-    const tags = parseCustomerTags(data?.customer?.tags);
+    const {tags} = await loadLoggedInCustomerKycTags({
+      customerAccount,
+      env: context.env,
+    });
     kycStatus = getKycCheckoutStatus(tags);
     kycVerified = isKycVerified(tags);
     kycBlocked = isRentalBlocked(tags);
