@@ -3815,7 +3815,7 @@
   }
 
   .cm-cart-aside-footer {
-    @apply shrink-0 border-t border-charcoal/12 bg-white px-4 py-4;
+    @apply shrink-0 border-t border-charcoal/12 bg-white px-3 py-3;
   }
 
   .cm-cart-aside-footer .cm-cart-summary {
@@ -3823,21 +3823,21 @@
   }
 
   .cm-cart-subtotal--aside {
-    @apply mb-4 border-0 pb-0;
+    @apply mb-2 border-0 pb-0;
   }
 
   .cm-cart-subtotal--aside dt {
-    @apply text-xs font-semibold uppercase tracking-[0.12em] text-muted;
+    @apply text-[10px] font-semibold uppercase tracking-[0.12em] text-muted;
     font-family: var(--font-label);
   }
 
   .cm-cart-subtotal--aside dd {
-    @apply font-display text-2xl font-bold text-pine;
+    @apply font-display text-xl font-bold text-pine;
   }
 
   .cm-cart-aside-footer .cm-rental-security {
     margin-top: 0;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
   }
 
   .cm-cart-aside-footer .cm-cart-checkout-blocked {
@@ -3849,7 +3849,7 @@
   }
 
   .cm-cart-aside-footer .cm-cart-aside-note {
-    @apply mt-3 border-t border-charcoal/8 pt-3;
+    @apply mt-2 border-t border-charcoal/8 pt-2 text-xs;
   }
 
   .cm-cart-line-card {

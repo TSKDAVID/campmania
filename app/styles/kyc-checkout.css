@@ -80,6 +80,90 @@
   color: #b43c3c;
 }
 
+.cm-rental-security__choice-meta {
+  display: none;
+}
+
+/* Compact cart drawer — keep line items visible above the footer */
+.cm-rental-security--aside {
+  gap: 0.35rem;
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.55rem;
+  border-radius: 6px;
+}
+
+.cm-rental-security--aside .cm-rental-security__title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  gap: 0.3rem;
+}
+
+.cm-rental-security--aside .cm-rental-security__intro,
+.cm-rental-security--aside .cm-rental-security__choice-detail,
+.cm-rental-security--aside .cm-rental-security__choice-phase2,
+.cm-rental-security--aside .cm-rental-security__verified-block .text-sm {
+  display: none;
+}
+
+.cm-rental-security--aside .cm-rental-security__choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+}
+
+.cm-rental-security--aside .cm-rental-security__choice {
+  align-items: center;
+  padding: 0.38rem 0.42rem;
+  border-radius: 5px;
+  min-height: 0;
+}
+
+.cm-rental-security--aside .cm-rental-security__choice input {
+  margin-top: 0;
+  flex-shrink: 0;
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.cm-rental-security--aside .cm-rental-security__choice strong {
+  display: block;
+  font-size: 0.62rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.cm-rental-security--aside .cm-rental-security__choice-meta {
+  display: block;
+  margin-top: 0.12rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: #4a7c59;
+  line-height: 1.2;
+}
+
+.cm-rental-security--aside .cm-rental-security__kyc-actions {
+  gap: 0.3rem;
+}
+
+.cm-rental-security--aside .cm-rental-security__kyc-actions .text-sm {
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.cm-rental-security--aside .cm-rental-security__verify-btn {
+  align-self: stretch;
+  width: 100%;
+  min-height: 1.85rem;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.68rem;
+}
+
+.cm-rental-security--aside .cm-rental-security__verified {
+  font-size: 0.75rem;
+}
+
 .cm-cart-checkout-blocked .cm-cart-checkout[disabled] {
   opacity: 0.55;
   cursor: not-allowed;

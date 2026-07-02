@@ -336,9 +336,11 @@ const translations = {
       paymentTitle: 'ქირის უსაფრთხოება',
       paymentIntro: 'აირჩიეთ, როგორ დაიცავთ ქირას გადახდამდე:',
       pathKycTitle: 'ID ვერიფიკაცია — 0 ₾ დეპოზიტი',
+      pathKycTitleShort: 'ID · 0 ₾',
       pathKycBody:
         'დაასრულეთ Didit ვერიფიკაცია უსაფრთხო ფანჯარაში. გადახდა გაიხსნება დადასტურების შემდეგ.',
       pathDepositTitle: 'უზრუნველყოფის დეპოზიტი',
+      pathDepositTitleShort: 'დეპოზიტი',
       pathDepositBody:
         'კალათაში ნივთებისთვის განკავშირებული დეპოზიტი (დაბრუნდება აღჭურვილობის ჩაბარებისას).',
       pathDepositPhase2:
@@ -796,9 +798,11 @@ const translations = {
       paymentTitle: 'Rental security',
       paymentIntro: 'Choose how to secure this rental before checkout:',
       pathKycTitle: 'Verify ID — 0 ₾ deposit',
+      pathKycTitleShort: 'ID · 0 ₾',
       pathKycBody:
         'Complete Didit identity verification in a secure window. Checkout unlocks once approved.',
       pathDepositTitle: 'Security deposit',
+      pathDepositTitleShort: 'Deposit',
       pathDepositBody:
         'Combined deposit for items in your cart (refunded when gear is returned).',
       pathDepositPhase2:

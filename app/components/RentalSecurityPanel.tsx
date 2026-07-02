@@ -29,6 +29,7 @@ type RentalSecurityPanelProps = {
   initialKycStatus: KycCheckoutStatus;
   initialVerified: boolean;
   initialBlocked: boolean;
+  variant?: 'default' | 'aside';
   onGateChange?: (gate: RentalSecurityGate) => void;
 };
 
@@ -68,8 +69,10 @@ export function RentalSecurityPanel({
   initialKycStatus,
   initialVerified,
   initialBlocked,
+  variant = 'default',
   onGateChange,
 }: RentalSecurityPanelProps) {
+  const isAside = variant === 'aside';
   const {translations: tr} = useLocale();
   const attributeSubmitRef = useRef<HTMLButtonElement>(null);
   const [pendingAttributes, setPendingAttributes] = useState<
@@ -246,7 +249,10 @@ export function RentalSecurityPanel({
 
   if (blocked) {
     return (
-      <div className="cm-rental-security cm-rental-security--blocked" role="alert">
+      <div
+        className={`cm-rental-security cm-rental-security--blocked${isAside ? ' cm-rental-security--aside' : ''}`}
+        role="alert"
+      >
         <p className="cm-rental-security__title">{tr.kyc.blockedTitle}</p>
         <p className="text-sm text-muted">{tr.kyc.blockedBody}</p>
       </div>
@@ -255,15 +261,15 @@ export function RentalSecurityPanel({
 
   return (
     <section
-      className="cm-rental-security"
+      className={`cm-rental-security${isAside ? ' cm-rental-security--aside' : ''}`}
       aria-labelledby="rental-security-heading"
     >
       <h4 id="rental-security-heading" className="cm-rental-security__title">
-        <IconShield size={16} className="shrink-0 text-moss" aria-hidden />
+        <IconShield size={isAside ? 14 : 16} className="shrink-0 text-moss" aria-hidden />
         {tr.kyc.paymentTitle}
       </h4>
       {!verified ? (
-        <p className="text-sm text-muted">{tr.kyc.paymentIntro}</p>
+        <p className="cm-rental-security__intro text-sm text-muted">{tr.kyc.paymentIntro}</p>
       ) : null}
 
       {verified ? (
@@ -285,8 +291,12 @@ export function RentalSecurityPanel({
                 onChange={() => handlePathChange('kyc')}
               />
               <span>
-                <strong>{tr.kyc.pathKycTitle}</strong>
-                <span className="block text-sm text-muted">{tr.kyc.pathKycBody}</span>
+                <strong>
+                  {isAside ? tr.kyc.pathKycTitleShort : tr.kyc.pathKycTitle}
+                </strong>
+                <span className="cm-rental-security__choice-detail block text-sm text-muted">
+                  {tr.kyc.pathKycBody}
+                </span>
               </span>
             </label>
 
@@ -301,12 +311,21 @@ export function RentalSecurityPanel({
                 onChange={() => handlePathChange('deposit')}
               />
               <span>
-                <strong>{tr.kyc.pathDepositTitle}</strong>
-                <span className="block text-sm text-muted">{tr.kyc.pathDepositBody}</span>
-                <span className="block text-sm">
+                <strong>
+                  {isAside ? tr.kyc.pathDepositTitleShort : tr.kyc.pathDepositTitle}
+                </strong>
+                <span className="cm-rental-security__choice-meta">
+                  {formatDepositGel(depositTotal)}
+                </span>
+                <span className="cm-rental-security__choice-detail block text-sm text-muted">
+                  {tr.kyc.pathDepositBody}
+                </span>
+                <span className="cm-rental-security__choice-detail block text-sm">
                   {tr.kyc.depositTotal}: {formatDepositGel(depositTotal)}
                 </span>
-                <span className="block text-xs text-muted">{tr.kyc.pathDepositPhase2}</span>
+                <span className="cm-rental-security__choice-phase2 block text-xs text-muted">
+                  {tr.kyc.pathDepositPhase2}
+                </span>
               </span>
             </label>
           </fieldset>

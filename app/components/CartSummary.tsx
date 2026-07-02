@@ -85,6 +85,7 @@ export function CartSummary({
       initialKycStatus={kycStatus}
       initialVerified={kycVerified}
       initialBlocked={kycBlocked}
+      variant={isAside ? 'aside' : 'default'}
       onGateChange={handleGateChange}
     />
   ) : null;
