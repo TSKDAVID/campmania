@@ -26,6 +26,120 @@ export function isAdminApiConfigured(env: AdminEnv): boolean {
   );
 }
 
+export type AdminTokenProbe = {
+  mode: 'static_token' | 'client_credentials' | 'unconfigured';
+  clientIdSuffix?: string;
+  secretLength?: number;
+  domain?: string;
+  ok: boolean;
+  httpStatus?: number;
+  error?: string;
+  scope?: string;
+  tokenPrefix?: string;
+};
+
+export async function probeAdminToken(env: AdminEnv): Promise<AdminTokenProbe> {
+  if (env.SHOPIFY_ADMIN_API_ACCESS_TOKEN) {
+    return {
+      mode: 'static_token',
+      ok: true,
+      tokenPrefix: env.SHOPIFY_ADMIN_API_ACCESS_TOKEN.slice(0, 6),
+    };
+  }
+
+  const domain = env.PUBLIC_STORE_DOMAIN;
+  const clientId = env.SHOPIFY_CLIENT_ID;
+  const clientSecret = env.SHOPIFY_CLIENT_SECRET;
+
+  if (!domain || !clientId || !clientSecret) {
+    return {mode: 'unconfigured', ok: false, error: 'missing_credentials'};
+  }
+
+  const secretLength = clientSecret.trim().length;
+  const clientIdSuffix = clientId.slice(-8);
+
+  // #region agent log
+  fetch('http://127.0.0.1:7834/ingest/13766e84-0a43-45d1-bbb7-69a59e80745b', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Debug-Session-Id': 'afdd8d',
+    },
+    body: JSON.stringify({
+      sessionId: 'afdd8d',
+      runId: 'admin-probe',
+      hypothesisId: 'B-D',
+      location: 'shopify-admin.ts:probeAdminToken',
+      message: 'client_credentials probe start',
+      data: {clientIdSuffix, secretLength, domain},
+      timestamp: Date.now(),
+    }),
+  }).catch(() => {});
+  // #endregion
+
+  const response = await fetch(`https://${domain}/admin/oauth/access_token`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: new URLSearchParams({
+      grant_type: 'client_credentials',
+      client_id: clientId.trim(),
+      client_secret: clientSecret.trim(),
+    }),
+  });
+
+  const raw = await response.text();
+  let parsed: {access_token?: string; scope?: string; error?: string} = {};
+  try {
+    parsed = JSON.parse(raw) as typeof parsed;
+  } catch {
+    const match = raw.match(
+      /Oauth error ([^:<]+)(?::\s*([^<]+))?/i,
+    );
+    parsed.error = match
+      ? `${match[1]}${match[2] ? `: ${match[2].trim()}` : ''}`
+      : `http_${response.status}`;
+  }
+
+  const ok = response.ok && Boolean(parsed.access_token);
+
+  // #region agent log
+  fetch('http://127.0.0.1:7834/ingest/13766e84-0a43-45d1-bbb7-69a59e80745b', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Debug-Session-Id': 'afdd8d',
+    },
+    body: JSON.stringify({
+      sessionId: 'afdd8d',
+      runId: 'admin-probe',
+      hypothesisId: ok ? 'success' : 'A-C-E',
+      location: 'shopify-admin.ts:probeAdminToken',
+      message: 'client_credentials probe result',
+      data: {
+        ok,
+        httpStatus: response.status,
+        error: parsed.error,
+        scope: parsed.scope,
+        hasToken: Boolean(parsed.access_token),
+      },
+      timestamp: Date.now(),
+    }),
+  }).catch(() => {});
+  // #endregion
+
+  return {
+    mode: 'client_credentials',
+    clientIdSuffix,
+    secretLength,
+    domain,
+    ok,
+    httpStatus: response.status,
+    error: ok ? undefined : parsed.error ?? `http_${response.status}`,
+    scope: parsed.scope,
+    tokenPrefix: parsed.access_token?.slice(0, 6),
+  };
+}
+
 async function getAdminAccessToken(env: AdminEnv): Promise<string> {
   if (env.SHOPIFY_ADMIN_API_ACCESS_TOKEN) {
     return env.SHOPIFY_ADMIN_API_ACCESS_TOKEN;
