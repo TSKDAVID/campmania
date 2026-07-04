@@ -2137,7 +2137,7 @@ html[lang='ka'] .cm-pdp-specs-panel__content {
   padding: 0;
   border: 1px solid rgba(16, 16, 16, 0.08);
   border-radius: 8px;
-  overflow: hidden;
+  overflow: visible;
   background: #fff;
 }
 
@@ -3070,6 +3070,10 @@ html[lang='ka'] .cm-pdp-specs-panel__content {
   background: linear-gradient(180deg, #faf8f4 0%, #f0ece4 100%);
   box-shadow: var(--cm-date-comic-md);
   overflow: hidden;
+}
+
+.cm-pdp-editorial .cm-date-range--package {
+  overflow: visible;
 }
 
 .cm-pdp-editorial .cm-date-range-header {

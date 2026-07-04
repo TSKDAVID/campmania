@@ -316,6 +316,7 @@ export function PackageCollectionPage({
         purchasePrice,
         isTrustedTier: trustedTier,
         onModeChange: setFulfillmentMode,
+        productGid: linkedProduct?.id,
       }
     : null;
 
