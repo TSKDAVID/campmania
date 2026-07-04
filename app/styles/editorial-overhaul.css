@@ -3515,6 +3515,9 @@ html[lang='ka'] .cm-pdp-specs-panel__content {
   border-radius: 10px;
   background: var(--ed-color-paper);
   box-shadow: var(--cm-shadow-hardSm);
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.65rem;
 }
 
 .cm-cart-line-qty-controls {

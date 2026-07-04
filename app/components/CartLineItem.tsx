@@ -66,9 +66,9 @@ export function CartLineItem({
               alt={title}
               aspectRatio="1/1"
               data={image}
-              height={layout === 'aside' ? 96 : 88}
+              height={layout === 'aside' ? 72 : 88}
               loading="lazy"
-              width={layout === 'aside' ? 96 : 88}
+              width={layout === 'aside' ? 72 : 88}
               className="cm-cart-line-image"
             />
           ) : (
