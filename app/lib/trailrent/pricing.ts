@@ -23,21 +23,19 @@ export function formatGel(amount: number): string {
 }
 
 export function getDefaultDateRange(): {start: string; end: string} {
-  const start = new Date();
-  start.setDate(start.getDate() + 1);
-  const end = new Date(start);
-  end.setDate(end.getDate() + 2);
-  return {
-    start: start.toISOString().split('T')[0]!,
-    end: end.toISOString().split('T')[0]!,
-  };
+  return getRentalDateRange(3, 1);
+}
+
+function parseRentalDate(iso: string): Date {
+  return new Date(`${iso}T12:00:00`);
 }
 
 export function isDateRangeValid(startDate: string, endDate: string): boolean {
-  const start = new Date(startDate);
-  const end = new Date(endDate);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  if (!startDate || !endDate) return false;
+  const start = parseRentalDate(startDate);
+  const end = parseRentalDate(endDate);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return false;
+  const today = parseRentalDate(getMinRentalDate());
   return start >= today && end >= start;
 }
 
@@ -64,7 +62,9 @@ export function formatRentalDateCompact(date: string, locale: 'ka' | 'en'): stri
 }
 
 export function toIsoDateString(date: Date): string {
-  return date.toISOString().split('T')[0]!;
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 /** Rental window starting N days from today (default: tomorrow). */

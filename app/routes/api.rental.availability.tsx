@@ -1,7 +1,10 @@
 import type {Route} from './+types/api.rental.availability';
 import {corsPreflight, withCors} from '~/lib/api/cors';
 import {isAdminApiConfigured} from '~/lib/shopify-admin';
-import {getProductAvailability} from '~/lib/trailrent/availability';
+import {
+  buildOpenAvailabilityRange,
+  getProductAvailability,
+} from '~/lib/trailrent/availability';
 
 function json(request: Request, body: unknown, status = 200): Response {
   return withCors(request, Response.json(body, {status}));
@@ -10,10 +13,6 @@ function json(request: Request, body: unknown, status = 200): Response {
 export async function loader({request, context}: Route.LoaderArgs) {
   const preflight = corsPreflight(request);
   if (preflight) return preflight;
-
-  if (!isAdminApiConfigured(context.env)) {
-    return json(request, {error: 'Admin API not configured'}, 503);
-  }
 
   const url = new URL(request.url);
   const productId = url.searchParams.get('product_id');
@@ -30,6 +29,11 @@ export async function loader({request, context}: Route.LoaderArgs) {
     );
   }
 
+  if (!isAdminApiConfigured(context.env)) {
+    const days = buildOpenAvailabilityRange(start, end, units);
+    return json(request, {days, productUnits: units, degraded: true});
+  }
+
   try {
     const days = await getProductAvailability(
       context.env,
@@ -42,11 +46,8 @@ export async function loader({request, context}: Route.LoaderArgs) {
 
     return json(request, {days, productUnits: units});
   } catch (error) {
-    console.error('Availability check failed', error);
-    return json(
-      request,
-      {error: 'Availability check failed'},
-      500,
-    );
+    console.error('Availability check failed — returning open availability', error);
+    const days = buildOpenAvailabilityRange(start, end, units);
+    return json(request, {days, productUnits: units, degraded: true});
   }
 }

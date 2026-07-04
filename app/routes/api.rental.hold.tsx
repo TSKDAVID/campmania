@@ -73,10 +73,21 @@ export async function action({request, context}: Route.ActionArgs) {
 
   try {
     // Release any prior hold from this session for this product
-    const existingNodes = await adminMetaobjectsByType(
-      context.env,
-      'rental_booking',
-    );
+    let existingNodes: Awaited<ReturnType<typeof adminMetaobjectsByType>> = [];
+    try {
+      existingNodes = await adminMetaobjectsByType(
+        context.env,
+        'rental_booking',
+      );
+    } catch (metaError) {
+      console.error('Hold lookup failed — rental_booking metaobjects unavailable', metaError);
+      return json(
+        request,
+        {success: false, error: 'holds_not_configured'},
+        503,
+      );
+    }
+
     for (const node of existingNodes) {
       const st = node.fields.find((f) => f.key === 'session_token')?.value;
       const pg = node.fields.find((f) => f.key === 'product_gid')?.value;
@@ -132,6 +143,14 @@ export async function action({request, context}: Route.ActionArgs) {
     });
   } catch (error) {
     console.error('Hold creation failed', error);
+    const message = error instanceof Error ? error.message : '';
+    if (/metaobject|access denied/i.test(message)) {
+      return json(
+        request,
+        {success: false, error: 'holds_not_configured'},
+        503,
+      );
+    }
     return json(request, {error: 'Hold creation failed'}, 500);
   }
 }

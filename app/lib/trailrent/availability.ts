@@ -189,3 +189,18 @@ export async function getProductAvailability(
 export function isRangeFullyAvailable(days: DayAvailability[]): boolean {
   return days.every((d) => d.available);
 }
+
+/** Fail-open calendar data when booking inventory cannot be queried. */
+export function buildOpenAvailabilityRange(
+  rangeStart: string,
+  rangeEnd: string,
+  totalUnits = 1,
+): DayAvailability[] {
+  return eachDayInRange(rangeStart, rangeEnd).map((date) => ({
+    date,
+    available: true,
+    freeUnits: totalUnits,
+    totalUnits,
+    isHold: false,
+  }));
+}

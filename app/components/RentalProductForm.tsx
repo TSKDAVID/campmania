@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useState, type ReactNode} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {CartForm, type OptimisticCartLineInput} from '@shopify/hydrogen';
 import {useLocale} from '~/providers/LocaleProvider';
 import {
@@ -243,11 +243,13 @@ export function RentalProductForm({
 
   const activeVariantId = isRentMode ? rentVariantId : (buyVariantId ?? rentVariantId);
   const cartQuantity = isRentMode ? rentalPricing.days : 1;
-  const rentExceedsInventory =
+  // Shopify quantityAvailable is physical units (typically 1). Cart quantity equals
+  // rental days for price multiplication, so only block when stock is zero — date
+  // conflicts are enforced by the hold API at add-to-cart time.
+  const rentOutOfStock =
     isRentMode &&
     rentSellableQuantity != null &&
-    rentSellableQuantity >= 0 &&
-    rentalPricing.days > rentSellableQuantity;
+    rentSellableQuantity <= 0;
 
   const buyDisplayTotal = hasRentToOwnCredit
     ? rentToOwnOffer!.buyNowPrice
@@ -310,7 +312,7 @@ export function RentalProductForm({
   );
 
   const canSubmit = isRentMode
-    ? rentVariantAvailable && !rentExceedsInventory && datesValid
+    ? rentVariantAvailable && !rentOutOfStock && datesValid
     : showBuyToggle && purchasePrice > 0;
 
   const displayTotal = isRentMode
@@ -345,9 +347,21 @@ export function RentalProductForm({
         success?: boolean;
         held_until?: string;
         booking_id?: string;
+        error?: string;
       };
 
       if (!res.ok || !data.success) {
+        if (data.error === 'holds_not_configured') {
+          setHoldState({
+            active: false,
+            heldUntil: null,
+            bookingId: null,
+            error: null,
+            creating: false,
+          });
+          return true;
+        }
+
         const heldUntilMsg = data.held_until
           ? ` ${tr.booking.calendarSuggestWait.replace('{time}', formatTimeRemaining(data.held_until))}`
           : '';
@@ -436,17 +450,20 @@ export function RentalProductForm({
       <div
         className={`cm-rental-form-actions${usePackageRentLayout ? ' cm-rental-form-actions--package' : ''}`}
       >
+        <CartHoldWatcher
+          fetcher={fetcher}
+          holdActive={holdState.active}
+          onCartFailure={releaseHold}
+          onCartSuccess={onSuccess}
+        />
         {!rentVariantAvailable && isRentMode ? (
           <p className="cm-rental-status cm-rental-status--error">
             {tr.booking.rentUnavailable}
           </p>
         ) : null}
-        {rentExceedsInventory ? (
+        {rentOutOfStock ? (
           <p className="cm-rental-status cm-rental-status--error">
-            {tr.booking.rentInventoryLimit.replace(
-              '{days}',
-              String(rentSellableQuantity),
-            )}
+            {tr.booking.rentUnavailable}
           </p>
         ) : null}
         {addError ? (
@@ -470,24 +487,18 @@ export function RentalProductForm({
         <button
           type="submit"
           disabled={!canSubmit || fetcher.state !== 'idle' || holdState.creating}
-          onClick={async (e) => {
+            onClick={async (e) => {
             if (!canSubmit || fetcher.state !== 'idle') return;
 
-            // If we have availability checks enabled and no active hold, create one first
+            // Create a hold only at add-to-cart time (never on date selection)
             if (productGid && isRentMode && !holdState.active) {
               e.preventDefault();
               const success = await createHold();
               if (success) {
-                // Re-submit the form after hold is created
                 const form = (e.target as HTMLButtonElement).closest('form');
-                if (form) {
-                  form.requestSubmit();
-                }
+                form?.requestSubmit();
               }
-              return;
             }
-
-            onSuccess?.();
           }}
           className="tr-btn-primary cm-rental-submit cm-rental-submit--package disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -693,6 +704,37 @@ export function RentalProductForm({
       </div>
     </div>
   );
+}
+
+function CartHoldWatcher({
+  fetcher,
+  holdActive,
+  onCartFailure,
+  onCartSuccess,
+}: {
+  fetcher: {state: string; data?: unknown};
+  holdActive: boolean;
+  onCartFailure: () => void;
+  onCartSuccess?: () => void;
+}) {
+  const lastHandled = useRef<unknown>(undefined);
+
+  useEffect(() => {
+    if (fetcher.state !== 'idle' || fetcher.data === lastHandled.current) return;
+    lastHandled.current = fetcher.data;
+
+    const addError = getCartActionErrorMessage(fetcher.data);
+    if (addError) {
+      if (holdActive) onCartFailure();
+      return;
+    }
+
+    if (fetcher.data && holdActive) {
+      onCartSuccess?.();
+    }
+  }, [fetcher.state, fetcher.data, holdActive, onCartFailure, onCartSuccess]);
+
+  return null;
 }
 
 function formatTimeRemaining(isoTimestamp: string): string {

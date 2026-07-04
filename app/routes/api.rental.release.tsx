@@ -53,10 +53,15 @@ export async function action({request, context}: Route.ActionArgs) {
   }
 
   try {
-    const nodes = await adminMetaobjectsByType(
-      context.env,
-      'rental_booking',
-    );
+    let nodes: Awaited<ReturnType<typeof adminMetaobjectsByType>> = [];
+    try {
+      nodes = await adminMetaobjectsByType(
+        context.env,
+        'rental_booking',
+      );
+    } catch {
+      return json(request, {success: true, released: 0, degraded: true});
+    }
 
     let released = 0;
     for (const node of nodes) {

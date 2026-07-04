@@ -11,7 +11,10 @@ import {
   toIsoDateString,
 } from '~/lib/trailrent/pricing';
 import {RentalCalendar, type CalendarAvailabilityMap} from '~/components/trailrent/RentalCalendar';
-import type {DayAvailability} from '~/lib/trailrent/availability';
+import {
+  buildOpenAvailabilityRange,
+  type DayAvailability,
+} from '~/lib/trailrent/availability';
 
 const PRESETS = [
   {key: '2' as const, days: 2},
@@ -99,16 +102,30 @@ export function RentalDateRangePicker({
         if (sessionToken) params.set('session', sessionToken);
 
         const res = await fetch(`/api/rental/availability?${params}`);
-        if (!res.ok) return;
+        const openDays = buildOpenAvailabilityRange(start, end);
+        const openMap: CalendarAvailabilityMap = {};
+        for (const d of openDays) {
+          openMap[d.date] = d;
+        }
 
-        const data = (await res.json()) as {days: DayAvailability[]};
-        const map: CalendarAvailabilityMap = {};
-        for (const d of data.days) {
+        if (!res.ok) {
+          setAvailability((prev) => ({...prev, ...openMap}));
+          return;
+        }
+
+        const data = (await res.json()) as {days?: DayAvailability[]};
+        const map: CalendarAvailabilityMap = {...openMap};
+        for (const d of data.days ?? []) {
           map[d.date] = d;
         }
         setAvailability((prev) => ({...prev, ...map}));
       } catch {
-        // Silently fail — calendar still works without availability data
+        const openDays = buildOpenAvailabilityRange(start, end);
+        const map: CalendarAvailabilityMap = {};
+        for (const d of openDays) {
+          map[d.date] = d;
+        }
+        setAvailability((prev) => ({...prev, ...map}));
       } finally {
         setLoading(false);
       }
