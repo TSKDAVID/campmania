@@ -191,8 +191,9 @@ export function RentalProductForm({
   const [endDate, setEndDate] = useState(defaults.end);
   const [mode, setMode] = useState<FulfillmentMode>('rent');
 
-  // Hold state
-  const [sessionToken] = useState(() => crypto.randomUUID());
+  // Hold state — session token is fetched from server with HMAC signature
+  const [sessionToken, setSessionToken] = useState('');
+  const [sessionSignature, setSessionSignature] = useState('');
   const [holdState, setHoldState] = useState<{
     active: boolean;
     heldUntil: string | null;
@@ -200,6 +201,22 @@ export function RentalProductForm({
     error: string | null;
     creating: boolean;
   }>({active: false, heldUntil: null, bookingId: null, error: null, creating: false});
+
+  // Fetch signed session token from server on mount
+  useEffect(() => {
+    if (sessionToken) return;
+    let cancelled = false;
+    fetch('/api/rental/session')
+      .then((r) => r.json() as Promise<{token: string; signature: string}>)
+      .then((data) => {
+        if (!cancelled) {
+          setSessionToken(data.token);
+          setSessionSignature(data.signature);
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [sessionToken]);
 
   // Notify state
   const [notifySuccess, setNotifySuccess] = useState(false);
@@ -320,6 +337,7 @@ export function RentalProductForm({
           start_date: startDate,
           end_date: endDate,
           session_token: sessionToken,
+          session_signature: sessionSignature,
         }),
       });
 
@@ -359,7 +377,7 @@ export function RentalProductForm({
       }));
       return false;
     }
-  }, [productGid, isRentMode, datesValid, rentVariantId, startDate, endDate, sessionToken, tr.booking]);
+  }, [productGid, isRentMode, datesValid, rentVariantId, startDate, endDate, sessionToken, sessionSignature, tr.booking]);
 
   const releaseHold = useCallback(async () => {
     if (!holdState.active) return;
@@ -369,6 +387,7 @@ export function RentalProductForm({
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
           session_token: sessionToken,
+          session_signature: sessionSignature,
           product_id: productGid,
         }),
       });
@@ -376,7 +395,7 @@ export function RentalProductForm({
       // Best effort
     }
     setHoldState({active: false, heldUntil: null, bookingId: null, error: null, creating: false});
-  }, [holdState.active, sessionToken, productGid]);
+  }, [holdState.active, sessionToken, sessionSignature, productGid]);
 
   const handleNotifyRequest = useCallback(
     async (email: string, start: string, end: string) => {

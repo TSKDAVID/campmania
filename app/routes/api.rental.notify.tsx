@@ -3,11 +3,14 @@ import {corsPreflight, withCors} from '~/lib/api/cors';
 import {
   isAdminApiConfigured,
   adminMetaobjectCreate,
+  adminMetaobjectsByType,
 } from '~/lib/shopify-admin';
 
 function json(request: Request, body: unknown, status = 200): Response {
   return withCors(request, Response.json(body, {status}), 'GET, POST, OPTIONS');
 }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function loader({request}: Route.LoaderArgs) {
   const preflight = corsPreflight(request);
@@ -50,7 +53,31 @@ export async function action({request, context}: Route.ActionArgs) {
     );
   }
 
+  if (!EMAIL_RE.test(email)) {
+    return json(request, {error: 'Invalid email'}, 400);
+  }
+
   try {
+    // Deduplicate: don't create a duplicate notify for the same email + product + dates
+    let existing;
+    try {
+      existing = await adminMetaobjectsByType(context.env, 'rental_notify');
+    } catch {
+      existing = [];
+    }
+
+    const isDuplicate = existing.some((node) => {
+      const e = node.fields.find((f) => f.key === 'customer_email')?.value;
+      const p = node.fields.find((f) => f.key === 'product_gid')?.value;
+      const s = node.fields.find((f) => f.key === 'start_date')?.value;
+      const ed = node.fields.find((f) => f.key === 'end_date')?.value;
+      return e === email && p === product_id && s === start_date && ed === end_date;
+    });
+
+    if (isDuplicate) {
+      return json(request, {success: true, duplicate: true});
+    }
+
     await adminMetaobjectCreate(context.env, 'rental_notify', [
       {key: 'product_gid', value: product_id},
       {key: 'start_date', value: start_date},

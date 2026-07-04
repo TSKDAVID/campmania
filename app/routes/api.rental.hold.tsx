@@ -1,5 +1,6 @@
 import type {Route} from './+types/api.rental.hold';
 import {corsPreflight, withCors} from '~/lib/api/cors';
+import {verifySessionToken, getSessionSecret} from '~/lib/api/session-sign';
 import {
   isAdminApiConfigured,
   adminMetaobjectCreate,
@@ -42,6 +43,7 @@ export async function action({request, context}: Route.ActionArgs) {
     start_date?: string;
     end_date?: string;
     session_token?: string;
+    session_signature?: string;
   };
 
   try {
@@ -50,7 +52,7 @@ export async function action({request, context}: Route.ActionArgs) {
     return json(request, {error: 'Invalid JSON'}, 400);
   }
 
-  const {product_id, variant_id, start_date, end_date, session_token} = body;
+  const {product_id, variant_id, start_date, end_date, session_token, session_signature} = body;
 
   if (!product_id || !variant_id || !start_date || !end_date || !session_token) {
     return json(
@@ -58,6 +60,15 @@ export async function action({request, context}: Route.ActionArgs) {
       {error: 'Missing required fields: product_id, variant_id, start_date, end_date, session_token'},
       400,
     );
+  }
+
+  // Verify HMAC signature on the session token
+  const secret = getSessionSecret(context.env);
+  if (
+    !session_signature ||
+    !(await verifySessionToken(session_token, session_signature, secret))
+  ) {
+    return json(request, {error: 'Invalid session signature'}, 403);
   }
 
   try {

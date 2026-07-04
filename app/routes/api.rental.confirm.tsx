@@ -1,35 +1,52 @@
 import type {Route} from './+types/api.rental.confirm';
-import {corsPreflight, withCors} from '~/lib/api/cors';
 import {
   isAdminApiConfigured,
   adminMetaobjectUpdate,
   adminMetaobjectsByType,
 } from '~/lib/shopify-admin';
+import {verifySessionToken, getSessionSecret} from '~/lib/api/session-sign';
 
-function json(request: Request, body: unknown, status = 200): Response {
-  return withCors(request, Response.json(body, {status}), 'GET, POST, OPTIONS');
-}
-
-export async function loader({request}: Route.LoaderArgs) {
-  const preflight = corsPreflight(request);
-  if (preflight) return preflight;
-  return json(request, {error: 'Use POST'}, 405);
+function jsonResp(body: unknown, status = 200): Response {
+  return Response.json(body, {status});
 }
 
 export async function action({request, context}: Route.ActionArgs) {
-  const preflight = corsPreflight(request);
-  if (preflight) return preflight;
-
   if (request.method !== 'POST') {
-    return json(request, {error: 'Method not allowed'}, 405);
+    return jsonResp({error: 'Method not allowed'}, 405);
   }
 
   if (!isAdminApiConfigured(context.env)) {
-    return json(request, {error: 'Admin API not configured'}, 503);
+    return jsonResp({error: 'Admin API not configured'}, 503);
+  }
+
+  // Verify Shopify webhook HMAC if configured
+  const webhookSecret = (context.env as unknown as Record<string, string>).SHOPIFY_WEBHOOK_SECRET;
+  if (webhookSecret) {
+    const hmacHeader = request.headers.get('X-Shopify-Hmac-Sha256');
+    if (!hmacHeader) {
+      return jsonResp({error: 'Missing webhook signature'}, 401);
+    }
+
+    const rawBody = await request.clone().text();
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(webhookSecret),
+      {name: 'HMAC', hash: 'SHA-256'},
+      false,
+      ['sign'],
+    );
+    const sig = await crypto.subtle.sign('HMAC', key, encoder.encode(rawBody));
+    const computed = btoa(String.fromCharCode(...new Uint8Array(sig)));
+
+    if (computed !== hmacHeader) {
+      return jsonResp({error: 'Invalid webhook signature'}, 401);
+    }
   }
 
   let body: {
     session_token?: string;
+    session_signature?: string;
     order_gid?: string;
     customer_gid?: string;
     customer_email?: string;
@@ -38,13 +55,24 @@ export async function action({request, context}: Route.ActionArgs) {
   try {
     body = (await request.json()) as typeof body;
   } catch {
-    return json(request, {error: 'Invalid JSON'}, 400);
+    return jsonResp({error: 'Invalid JSON'}, 400);
   }
 
-  const {session_token, order_gid, customer_gid, customer_email} = body;
+  const {session_token, session_signature, order_gid, customer_gid, customer_email} = body;
 
   if (!session_token) {
-    return json(request, {error: 'Missing session_token'}, 400);
+    return jsonResp({error: 'Missing session_token'}, 400);
+  }
+
+  // If no webhook secret, require HMAC-signed session token instead
+  if (!webhookSecret) {
+    const secret = getSessionSecret(context.env);
+    if (
+      !session_signature ||
+      !(await verifySessionToken(session_token, session_signature, secret))
+    ) {
+      return jsonResp({error: 'Invalid session signature'}, 403);
+    }
   }
 
   try {
@@ -71,9 +99,9 @@ export async function action({request, context}: Route.ActionArgs) {
       confirmed++;
     }
 
-    return json(request, {success: true, confirmed});
+    return jsonResp({success: true, confirmed});
   } catch (error) {
     console.error('Booking confirmation failed', error);
-    return json(request, {error: 'Booking confirmation failed'}, 500);
+    return jsonResp({error: 'Booking confirmation failed'}, 500);
   }
 }

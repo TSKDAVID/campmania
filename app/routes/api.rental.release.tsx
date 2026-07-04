@@ -1,5 +1,6 @@
 import type {Route} from './+types/api.rental.release';
 import {corsPreflight, withCors} from '~/lib/api/cors';
+import {verifySessionToken, getSessionSecret} from '~/lib/api/session-sign';
 import {
   isAdminApiConfigured,
   adminMetaobjectDelete,
@@ -28,7 +29,7 @@ export async function action({request, context}: Route.ActionArgs) {
     return json(request, {error: 'Admin API not configured'}, 503);
   }
 
-  let body: {session_token?: string; product_id?: string};
+  let body: {session_token?: string; session_signature?: string; product_id?: string};
 
   try {
     body = (await request.json()) as typeof body;
@@ -36,10 +37,19 @@ export async function action({request, context}: Route.ActionArgs) {
     return json(request, {error: 'Invalid JSON'}, 400);
   }
 
-  const {session_token, product_id} = body;
+  const {session_token, session_signature, product_id} = body;
 
   if (!session_token) {
     return json(request, {error: 'Missing session_token'}, 400);
+  }
+
+  // Verify HMAC signature
+  const secret = getSessionSecret(context.env);
+  if (
+    !session_signature ||
+    !(await verifySessionToken(session_token, session_signature, secret))
+  ) {
+    return json(request, {error: 'Invalid session signature'}, 403);
   }
 
   try {

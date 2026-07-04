@@ -110,7 +110,13 @@ export async function fetchActiveBookings(
   },
   productGid: string,
 ): Promise<BookingEntry[]> {
-  const nodes = await adminMetaobjectsByType(env, 'rental_booking');
+  let nodes;
+  try {
+    nodes = await adminMetaobjectsByType(env, 'rental_booking');
+  } catch {
+    // Metaobject type may not exist yet — treat as zero bookings
+    return [];
+  }
   const now = new Date().toISOString();
 
   return nodes
