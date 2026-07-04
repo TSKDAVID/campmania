@@ -3815,16 +3815,17 @@
   }
 
   .cm-cart-aside-footer {
-    @apply shrink-0 border-t border-charcoal/10 bg-white px-4 py-2.5 shadow-[0_-4px_16px_rgba(42,42,42,0.05)];
+    @apply shrink-0 border-t border-charcoal/10 bg-white px-4 py-2 shadow-[0_-4px_16px_rgba(42,42,42,0.05)];
   }
 
   .cm-cart-aside-footer .cm-cart-summary,
   .cm-cart-summary--aside {
-    @apply border-0 bg-transparent pt-0 shadow-none;
+    @apply flex flex-col gap-1 border-0 bg-transparent pt-0 shadow-none;
   }
 
   .cm-cart-subtotal--aside {
-    @apply mb-2 flex items-baseline justify-between gap-3 border-0 border-t border-charcoal/10 pb-0 pt-2;
+    @apply mb-0 flex items-baseline justify-between gap-2 border-0 border-t border-charcoal/10 pb-0 pt-1.5;
+    margin-top: 0;
   }
 
   .cm-cart-subtotal--aside dt {
@@ -3833,12 +3834,12 @@
   }
 
   .cm-cart-subtotal--aside dd {
-    @apply font-display text-lg font-bold tabular-nums text-pine;
+    @apply font-display text-base font-bold tabular-nums text-pine;
   }
 
   .cm-cart-aside-footer .cm-rental-security {
     margin-top: 0;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0;
   }
 
   .cm-cart-aside-footer .cm-cart-checkout-blocked {
@@ -3846,16 +3847,16 @@
   }
 
   .cm-cart-aside-footer .cm-cart-checkout {
-    @apply mt-0 min-h-[2.5rem] rounded-lg px-4 py-2.5 text-xs shadow-none transition hover:-translate-y-px;
+    @apply mt-0 min-h-[2.15rem] rounded-lg px-3 py-2 text-[11px] shadow-none transition hover:-translate-y-px;
   }
 
   .cm-cart-aside-footer .cm-cart-aside-note,
   .cm-cart-aside-footer .cm-cart-footer-hint {
-    @apply mt-1.5 border-0 pt-0 text-[10px] leading-snug text-muted/75;
+    @apply mt-1 border-0 pt-0 text-[10px] leading-snug text-muted/75;
   }
 
   .cm-cart-footer-hint {
-    @apply m-0 mt-1.5 text-[10px] leading-snug text-muted/80;
+    @apply m-0 mt-1 text-[10px] leading-snug text-muted/80;
   }
 
   .cm-cart-line-card {
@@ -4041,7 +4042,7 @@
     @apply m-0 list-none space-y-2 p-0;
   }
 
-  .cm-cart-summary {
+  .cm-cart-summary:not(.cm-cart-summary--aside) {
     @apply pt-3;
   }
 
@@ -4050,7 +4051,7 @@
     font-family: var(--font-label);
   }
 
-  .cm-cart-subtotal {
+  .cm-cart-subtotal:not(.cm-cart-subtotal--aside) {
     @apply mb-3 flex items-baseline justify-between gap-3 border-b border-charcoal/15 pb-3;
   }
 

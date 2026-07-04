@@ -43,6 +43,7 @@
   margin: 0;
   padding: 0;
   border: none;
+  min-width: 0;
 }
 
 .cm-rental-security__choice {
@@ -86,9 +87,9 @@
 
 /* Compact cart drawer — keep line items visible above the footer */
 .cm-rental-security--aside {
-  gap: 0.35rem;
-  margin: 0 0 0.5rem;
-  padding: 0.5rem 0 0;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.35rem 0 0;
   border: none;
   border-radius: 0;
   background: transparent;
@@ -100,7 +101,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  gap: 0.3rem;
+  gap: 0.25rem;
   margin: 0;
   color: var(--ed-color-inkMute, #6b6660);
   font-family: var(--cm-font-label, inherit);
@@ -116,7 +117,23 @@
 .cm-rental-security--aside .cm-rental-security__choices {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.35rem;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.cm-rental-security--aside .cm-rental-security__choices legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .cm-rental-security--aside .cm-rental-security__choice {
@@ -171,9 +188,9 @@
 }
 
 .cm-rental-security--aside .cm-rental-security__aside-login {
-  margin: 0.15rem 0 0;
+  margin: 0;
   font-size: 0.625rem;
-  line-height: 1.3;
+  line-height: 1.2;
 }
 
 .cm-rental-security--aside .cm-rental-security__aside-login-link {
