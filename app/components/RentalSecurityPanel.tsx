@@ -264,10 +264,36 @@ export function RentalSecurityPanel({
       className={`cm-rental-security${isAside ? ' cm-rental-security--aside' : ''}`}
       aria-labelledby="rental-security-heading"
     >
-      <h4 id="rental-security-heading" className="cm-rental-security__title">
-        <IconShield size={isAside ? 14 : 16} className="shrink-0 text-moss" aria-hidden />
-        {tr.kyc.paymentTitle}
-      </h4>
+      {isAside ? (
+        <div className="cm-rental-security__aside-head">
+          <h4 id="rental-security-heading" className="cm-rental-security__title">
+            <IconShield size={12} className="shrink-0 text-moss" aria-hidden />
+            {tr.kyc.paymentTitle}
+          </h4>
+          {!verified && path === 'kyc' && !loggedIn ? (
+            <Link
+              to={`/account/login?return_to=${encodeURIComponent('/cart')}`}
+              className="cm-rental-security__aside-head-action"
+            >
+              {tr.kyc.signIn}
+            </Link>
+          ) : !verified && path === 'kyc' && loggedIn ? (
+            <button
+              type="button"
+              className="cm-rental-security__aside-head-action cm-rental-security__aside-head-action--btn"
+              onClick={handleStartVerification}
+              disabled={loadingSession}
+            >
+              {loadingSession ? tr.account.saving : tr.kyc.startVerification}
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <h4 id="rental-security-heading" className="cm-rental-security__title">
+          <IconShield size={16} className="shrink-0 text-moss" aria-hidden />
+          {tr.kyc.paymentTitle}
+        </h4>
+      )}
       {!verified ? (
         <p className="cm-rental-security__intro text-sm text-muted">{tr.kyc.paymentIntro}</p>
       ) : null}
@@ -330,30 +356,19 @@ export function RentalSecurityPanel({
             </label>
           </fieldset>
 
-          {path === 'kyc' ? (
+          {path === 'kyc' && !isAside ? (
             <div className="cm-rental-security__kyc-actions">
               {!loggedIn ? (
-                isAside ? (
-                  <p className="cm-rental-security__aside-login">
-                    <Link
-                      to={`/account/login?return_to=${encodeURIComponent('/cart')}`}
-                      className="cm-rental-security__aside-login-link"
-                    >
-                      {tr.kyc.signIn}
-                    </Link>
-                  </p>
-                ) : (
-                  <p className="text-sm">
-                    <Link
-                      to={`/account/login?return_to=${encodeURIComponent('/cart')}`}
-                      className="text-moss underline"
-                    >
-                      {tr.kyc.signIn}
-                    </Link>
-                    {' — '}
-                    {tr.kyc.loginRequired}
-                  </p>
-                )
+                <p className="text-sm">
+                  <Link
+                    to={`/account/login?return_to=${encodeURIComponent('/cart')}`}
+                    className="text-moss underline"
+                  >
+                    {tr.kyc.signIn}
+                  </Link>
+                  {' — '}
+                  {tr.kyc.loginRequired}
+                </p>
               ) : (
                 <>
                   <button
@@ -384,6 +399,21 @@ export function RentalSecurityPanel({
                 </>
               )}
             </div>
+          ) : path === 'kyc' && isAside && loggedIn && (sessionUrl || kycStatus === 'in_review') ? (
+            <p className="cm-rental-security__aside-status">
+              {sessionUrl ? (
+                <a
+                  href={sessionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cm-rental-security__aside-head-action"
+                >
+                  {tr.kyc.verificationPending}
+                </a>
+              ) : (
+                tr.kyc.verificationPending
+              )}
+            </p>
           ) : null}
         </>
       )}
