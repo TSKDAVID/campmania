@@ -193,32 +193,38 @@ export function RentalDateRangePicker({
         ))}
       </div>
 
-      <div className="cm-date-range-fields" ref={wrapperRef}>
-        <button
-          type="button"
-          className="cm-date-range-field-trigger"
-          onClick={() => setCalendarOpen(!calendarOpen)}
-          aria-haspopup="dialog"
-          aria-expanded={calendarOpen}
-        >
-          <span className="cm-date-range-field-label">{tr.booking.startDate}</span>
-          <span className="cm-date-range-field-value">
-            {startDate ? fieldDisplayDate(startDate) : '—'}
-          </span>
-        </button>
+      <div className="cm-date-range-fields cm-date-range-fields--calendar" ref={wrapperRef}>
+        <div className="cm-date-range-field">
+          <button
+            type="button"
+            className="cm-date-range-field-trigger"
+            onClick={() => setCalendarOpen(!calendarOpen)}
+            aria-haspopup="dialog"
+            aria-expanded={calendarOpen}
+          >
+            <span className="cm-date-range-field-label">{tr.booking.startDate}</span>
+            <span className="cm-date-range-field-value">
+              {startDate ? fieldDisplayDate(startDate) : '—'}
+            </span>
+            <span className="cm-date-range-field-hint">{tr.booking.tapToChange}</span>
+          </button>
+        </div>
         <span className="cm-date-range-fields-divider" aria-hidden />
-        <button
-          type="button"
-          className="cm-date-range-field-trigger"
-          onClick={() => setCalendarOpen(!calendarOpen)}
-          aria-haspopup="dialog"
-          aria-expanded={calendarOpen}
-        >
-          <span className="cm-date-range-field-label">{tr.booking.endDate}</span>
-          <span className="cm-date-range-field-value">
-            {endDate ? fieldDisplayDate(endDate) : '—'}
-          </span>
-        </button>
+        <div className="cm-date-range-field">
+          <button
+            type="button"
+            className="cm-date-range-field-trigger"
+            onClick={() => setCalendarOpen(!calendarOpen)}
+            aria-haspopup="dialog"
+            aria-expanded={calendarOpen}
+          >
+            <span className="cm-date-range-field-label">{tr.booking.endDate}</span>
+            <span className="cm-date-range-field-value">
+              {endDate ? fieldDisplayDate(endDate) : '—'}
+            </span>
+            <span className="cm-date-range-field-hint">{tr.booking.tapToChange}</span>
+          </button>
+        </div>
 
         {calendarOpen ? (
           <div className="cm-calendar-dropdown">

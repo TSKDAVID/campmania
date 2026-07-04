@@ -7,11 +7,27 @@
   position: relative;
 }
 
+/* Ensure fields container is a positioning context for the dropdown */
+.cm-date-range-fields--calendar {
+  position: relative;
+  overflow: visible;
+}
+
+/* Ensure parent containers don't clip the dropdown */
+.cm-rental-field--mode:has(.cm-date-range-fields--calendar),
+.cm-rental-mode-panel:has(.cm-date-range-fields--calendar),
+.cm-rental-mode-slot:has(.cm-date-range-fields--calendar),
+.cm-rental-form-fields:has(.cm-date-range-fields--calendar),
+.cm-date-range:has(.cm-calendar-dropdown) {
+  overflow: visible;
+}
+
 /* Dropdown panel */
 .cm-calendar-dropdown {
   position: absolute;
-  top: calc(100% + 6px);
+  top: 100%;
   left: 0;
+  right: 0;
   z-index: 90;
   min-width: 300px;
   background: var(--color-bg, #fff);
