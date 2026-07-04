@@ -3562,16 +3562,23 @@ html[lang='ka'] .cm-pdp-specs-panel__content {
 
 .cm-cart-checkout {
   border: 1px solid var(--ed-color-accentCritical);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--ed-color-accentCritical);
   color: #fff;
   box-shadow: none;
   font-family: var(--cm-font-label);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   transition: transform var(--ed-motion-linearFast), background var(--ed-motion-linearFast), border-color var(--ed-motion-linearFast);
+}
+
+.cm-cart-summary--aside .cm-cart-checkout {
+  font-size: 0.6875rem;
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
 }
 
 .cm-cart-checkout:hover {

@@ -86,9 +86,9 @@
 
 /* Compact cart drawer — keep line items visible above the footer */
 .cm-rental-security--aside {
-  gap: 0.5rem;
-  margin: 0 0 0.75rem;
-  padding: 0.75rem 0 0;
+  gap: 0.35rem;
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0 0;
   border: none;
   border-radius: 0;
   background: transparent;
@@ -96,11 +96,12 @@
 }
 
 .cm-rental-security--aside .cm-rental-security__title {
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  gap: 0.35rem;
+  gap: 0.3rem;
+  margin: 0;
   color: var(--ed-color-inkMute, #6b6660);
   font-family: var(--cm-font-label, inherit);
 }
@@ -115,12 +116,12 @@
 .cm-rental-security--aside .cm-rental-security__choices {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  gap: 0.35rem;
 }
 
 .cm-rental-security--aside .cm-rental-security__choice {
-  align-items: flex-start;
-  padding: 0.55rem 0.6rem;
+  align-items: center;
+  padding: 0.4rem 0.45rem;
   border-radius: var(--cm-radius, 6px);
   border: 1px solid color-mix(in srgb, var(--ed-color-ink, #101010) 12%, transparent);
   background: var(--ed-color-paper, #ece9e1);
@@ -134,50 +135,77 @@
 }
 
 .cm-rental-security--aside .cm-rental-security__choice input {
-  margin-top: 0.1rem;
+  margin-top: 0;
   flex-shrink: 0;
-  width: 0.9rem;
-  height: 0.9rem;
+  width: 0.75rem;
+  height: 0.75rem;
   accent-color: var(--ed-color-accentCritical, #c86d53);
 }
 
 .cm-rental-security--aside .cm-rental-security__choice strong {
   display: block;
-  font-size: 0.6875rem;
-  line-height: 1.3;
+  font-size: 0.625rem;
+  line-height: 1.25;
   font-weight: 600;
   color: var(--ed-color-ink, #101010);
 }
 
 .cm-rental-security--aside .cm-rental-security__choice-meta {
   display: block;
-  margin-top: 0.2rem;
-  font-size: 0.6875rem;
+  margin-top: 0.1rem;
+  font-size: 0.5625rem;
   font-weight: 600;
   color: var(--ed-color-accentCritical, #c86d53);
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .cm-rental-security--aside .cm-rental-security__kyc-actions {
-  gap: 0.4rem;
+  gap: 0.25rem;
+  margin: 0;
 }
 
 .cm-rental-security--aside .cm-rental-security__kyc-actions .text-sm {
-  font-size: 0.6875rem;
-  line-height: 1.35;
+  font-size: 0.625rem;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.cm-rental-security--aside .cm-rental-security__aside-login {
+  margin: 0.15rem 0 0;
+  font-size: 0.625rem;
+  line-height: 1.3;
+}
+
+.cm-rental-security--aside .cm-rental-security__aside-login-link {
+  color: var(--ed-color-accentCritical, #c86d53);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .cm-rental-security--aside .cm-rental-security__verify-btn {
   align-self: stretch;
   width: 100%;
-  min-height: 2rem;
-  padding: 0.4rem 0.65rem;
-  font-size: 0.6875rem;
+  min-height: 1.75rem;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.625rem;
   border-radius: var(--cm-radius, 6px);
 }
 
 .cm-rental-security--aside .cm-rental-security__verified {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+}
+
+.cm-rental-security--aside .cm-rental-security__error {
+  font-size: 0.625rem;
+  line-height: 1.3;
+  margin-top: 0.15rem;
+}
+
+.cm-cart-aside-footer .text-sm,
+.cm-cart-aside-footer p {
+  font-size: 0.625rem;
+  line-height: 1.35;
 }
 
 .cm-cart-checkout-blocked .cm-cart-checkout[disabled] {

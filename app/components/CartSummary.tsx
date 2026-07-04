@@ -141,6 +141,12 @@ export function CartSummary({
         checkoutUrl={cart?.checkoutUrl}
         label={tr.cart.checkout}
         allowed={checkoutGate.allowed}
+        layout={layout}
+        hideBlockedHint={
+          isAside &&
+          (checkoutGate.reason === 'choose_path' ||
+            checkoutGate.reason === 'kyc_pending')
+        }
         blockedReason={
           !checkoutGate.allowed
             ? checkoutGate.reason === 'choose_path'
@@ -154,7 +160,7 @@ export function CartSummary({
         }
       />
 
-      {layout === 'aside' ? (
+      {layout === 'aside' && checkoutGate.allowed ? (
         <p className="cm-cart-aside-note">{tr.cart.deliveryNote}</p>
       ) : null}
     </div>
@@ -166,11 +172,15 @@ function CartCheckoutActions({
   label,
   allowed = true,
   blockedReason,
+  layout = 'page',
+  hideBlockedHint = false,
 }: {
   checkoutUrl?: string;
   label: string;
   allowed?: boolean;
   blockedReason?: string | null;
+  layout?: CartLayout;
+  hideBlockedHint?: boolean;
 }) {
   if (!checkoutUrl) return null;
 
@@ -181,12 +191,16 @@ function CartCheckoutActions({
           type="button"
           className="tr-btn-primary cm-cart-checkout"
           disabled
-          aria-describedby={blockedReason ? 'cart-checkout-block-reason' : undefined}
+          aria-describedby={
+            blockedReason && !hideBlockedHint
+              ? 'cart-checkout-block-reason'
+              : undefined
+          }
         >
           {label}
         </button>
-        {blockedReason ? (
-          <p id="cart-checkout-block-reason" className="text-sm text-muted mt-2">
+        {blockedReason && !hideBlockedHint ? (
+          <p id="cart-checkout-block-reason" className="cm-cart-footer-hint">
             {blockedReason}
           </p>
         ) : null}
