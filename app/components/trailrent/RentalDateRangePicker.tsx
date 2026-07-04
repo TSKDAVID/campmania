@@ -1,4 +1,4 @@
-import {useId, useMemo, useRef, type ReactNode} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {useLocale} from '~/providers/LocaleProvider';
 import {IconCalendar} from '~/components/trailrent/Icons';
 import {
@@ -8,13 +8,18 @@ import {
   getMinRentalDate,
   getRentalDateRange,
   isDateRangeValid,
+  toIsoDateString,
 } from '~/lib/trailrent/pricing';
+import {RentalCalendar, type CalendarAvailabilityMap} from '~/components/trailrent/RentalCalendar';
+import type {DayAvailability} from '~/lib/trailrent/availability';
 
 const PRESETS = [
   {key: '2' as const, days: 2},
   {key: '3' as const, days: 3},
   {key: '7' as const, days: 7},
 ];
+
+const CALENDAR_RANGE_DAYS = 90;
 
 type RentalDateRangePickerProps = {
   startDate: string;
@@ -25,6 +30,15 @@ type RentalDateRangePickerProps = {
   layout?: 'default' | 'package';
   totalAmount?: string;
   submitSlot?: ReactNode;
+  /** Shopify product GID for availability checks */
+  productId?: string;
+  /** Session token to exclude own holds from availability */
+  sessionToken?: string;
+  /** Callback when a date is clicked to trigger availability re-check */
+  onDateClick?: (date: string) => void;
+  /** Notify me callback */
+  onNotifyRequest?: (email: string, start: string, end: string) => void;
+  notifySuccess?: boolean;
 };
 
 export function RentalDateRangePicker({
@@ -36,12 +50,17 @@ export function RentalDateRangePicker({
   layout = 'default',
   totalAmount,
   submitSlot,
+  productId,
+  sessionToken,
+  onDateClick,
+  onNotifyRequest,
+  notifySuccess = false,
 }: RentalDateRangePickerProps) {
   const {translations: tr, locale} = useLocale();
-  const summaryId = useId();
-  const fieldBaseId = useId();
-  const startFieldId = `${fieldBaseId}-start`;
-  const endFieldId = `${fieldBaseId}-end`;
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [availability, setAvailability] = useState<CalendarAvailabilityMap>({});
+  const [loading, setLoading] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const minDate = getMinRentalDate();
 
   const days = countRentalDays(startDate, endDate);
@@ -56,26 +75,97 @@ export function RentalDateRangePicker({
     [tr.booking.preset2Days, tr.booking.preset3Days, tr.booking.presetWeek],
   );
 
+  // Fetch availability when calendar opens or month changes
+  const fetchAvailability = useCallback(
+    async (year?: number, month?: number) => {
+      if (!productId) return;
+
+      const start =
+        year != null && month != null
+          ? `${year}-${month + 1 < 10 ? '0' : ''}${month + 1}-01`
+          : minDate;
+
+      const endDate = new Date(`${start}T12:00:00Z`);
+      endDate.setUTCDate(endDate.getUTCDate() + CALENDAR_RANGE_DAYS);
+      const end = toIsoDateString(endDate);
+
+      setLoading(true);
+      try {
+        const params = new URLSearchParams({
+          product_id: productId,
+          start,
+          end,
+        });
+        if (sessionToken) params.set('session', sessionToken);
+
+        const res = await fetch(`/api/rental/availability?${params}`);
+        if (!res.ok) return;
+
+        const data = (await res.json()) as {days: DayAvailability[]};
+        const map: CalendarAvailabilityMap = {};
+        for (const d of data.days) {
+          map[d.date] = d;
+        }
+        setAvailability((prev) => ({...prev, ...map}));
+      } catch {
+        // Silently fail — calendar still works without availability data
+      } finally {
+        setLoading(false);
+      }
+    },
+    [productId, sessionToken, minDate],
+  );
+
+  useEffect(() => {
+    if (calendarOpen && productId) {
+      fetchAvailability();
+    }
+  }, [calendarOpen, productId, fetchAvailability]);
+
+  // Close calendar on outside click
+  useEffect(() => {
+    if (!calendarOpen) return;
+    const handleClick = (e: MouseEvent) => {
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(e.target as Node)
+      ) {
+        setCalendarOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [calendarOpen]);
+
+  const handleDateClick = useCallback(
+    (date: string) => {
+      onDateClick?.(date);
+
+      // Re-fetch availability after each click to catch race conditions
+      if (productId) {
+        const d = new Date(`${date}T12:00:00Z`);
+        fetchAvailability(d.getUTCFullYear(), d.getUTCMonth());
+      }
+    },
+    [onDateClick, productId, fetchAvailability],
+  );
+
+  const handleRangeChange = useCallback(
+    (range: {start: string; end: string}) => {
+      onRangeChange?.(range);
+      // Close calendar when range is complete
+      if (range.start && range.end) {
+        setTimeout(() => setCalendarOpen(false), 200);
+      }
+    },
+    [onRangeChange],
+  );
+
   const applyPreset = (rentalDays: number) => {
     const range = getRentalDateRange(rentalDays);
     onStartDateChange(range.start);
     onEndDateChange(range.end);
     onRangeChange?.(range);
-  };
-
-  const handleStartChange = (value: string) => {
-    onStartDateChange(value);
-    if (value > endDate) {
-      onEndDateChange(value);
-      onRangeChange?.({start: value, end: value});
-      return;
-    }
-    onRangeChange?.({start: value, end: endDate});
-  };
-
-  const handleEndChange = (value: string) => {
-    onEndDateChange(value);
-    onRangeChange?.({start: startDate, end: value});
   };
 
   const fieldDisplayDate =
@@ -103,29 +193,52 @@ export function RentalDateRangePicker({
         ))}
       </div>
 
-      <div className="cm-date-range-fields">
-        <DateField
-          id={startFieldId}
-          label={tr.booking.startDate}
-          value={startDate}
-          displayValue={fieldDisplayDate(startDate)}
-          min={minDate}
-          onChange={handleStartChange}
-          variant={layout === 'package' ? 'package' : 'default'}
-        />
+      <div className="cm-date-range-fields" ref={wrapperRef}>
+        <button
+          type="button"
+          className="cm-date-range-field-trigger"
+          onClick={() => setCalendarOpen(!calendarOpen)}
+          aria-haspopup="dialog"
+          aria-expanded={calendarOpen}
+        >
+          <span className="cm-date-range-field-label">{tr.booking.startDate}</span>
+          <span className="cm-date-range-field-value">
+            {startDate ? fieldDisplayDate(startDate) : '—'}
+          </span>
+        </button>
         <span className="cm-date-range-fields-divider" aria-hidden />
-        <DateField
-          id={endFieldId}
-          label={tr.booking.endDate}
-          value={endDate}
-          displayValue={fieldDisplayDate(endDate)}
-          min={startDate || minDate}
-          onChange={handleEndChange}
-          variant={layout === 'package' ? 'package' : 'default'}
-        />
+        <button
+          type="button"
+          className="cm-date-range-field-trigger"
+          onClick={() => setCalendarOpen(!calendarOpen)}
+          aria-haspopup="dialog"
+          aria-expanded={calendarOpen}
+        >
+          <span className="cm-date-range-field-label">{tr.booking.endDate}</span>
+          <span className="cm-date-range-field-value">
+            {endDate ? fieldDisplayDate(endDate) : '—'}
+          </span>
+        </button>
+
+        {calendarOpen ? (
+          <div className="cm-calendar-dropdown">
+            <RentalCalendar
+              startDate={startDate}
+              endDate={endDate}
+              onStartDateChange={onStartDateChange}
+              onEndDateChange={onEndDateChange}
+              onRangeChange={handleRangeChange}
+              availability={availability}
+              onMonthChange={(y, m) => fetchAvailability(y, m)}
+              onDateClick={handleDateClick}
+              onNotifyRequest={onNotifyRequest}
+              notifySuccess={notifySuccess}
+            />
+          </div>
+        ) : null}
       </div>
 
-      {!valid ? (
+      {!valid && startDate && endDate ? (
         <p className="cm-date-range-error" role="alert">
           {tr.booking.invalidRange}
         </p>
@@ -138,19 +251,19 @@ export function RentalDateRangePicker({
       <div className="cm-date-range-header cm-date-range-header--package">
         <div className="cm-date-range-header__main">
           <p className="cm-date-range-label">{tr.booking.dates}</p>
-          <p id={summaryId} className="cm-date-range-summary cm-date-range-summary--compact">
+          <p className="cm-date-range-summary cm-date-range-summary--compact">
             <span className="cm-date-range-summary__date">
-              {formatRentalDateCompact(startDate, locale)}
+              {startDate ? formatRentalDateCompact(startDate, locale) : '—'}
             </span>
             <span className="cm-date-range-arrow" aria-hidden />
             <span className="cm-date-range-summary__date">
-              {formatRentalDateCompact(endDate, locale)}
+              {endDate ? formatRentalDateCompact(endDate, locale) : '—'}
             </span>
           </p>
         </div>
         <div className="cm-date-range-header__aside">
           <span className="cm-date-range-badge">
-            {days} {tr.booking.days}
+            {startDate && endDate ? `${days} ${tr.booking.days}` : '—'}
           </span>
           {totalAmount ? (
             <span className="cm-date-range-total">{totalAmount}</span>
@@ -164,13 +277,13 @@ export function RentalDateRangePicker({
         </span>
         <div className="cm-date-range-header__main">
           <p className="cm-date-range-label">{tr.booking.dates}</p>
-          <p id={summaryId} className="cm-date-range-summary">
+          <p className="cm-date-range-summary">
             <span className="cm-date-range-summary__date">
-              {formatRentalDate(startDate, locale)}
+              {startDate ? formatRentalDate(startDate, locale) : '—'}
             </span>
             <span className="cm-date-range-arrow" aria-hidden />
             <span className="cm-date-range-summary__date">
-              {formatRentalDate(endDate, locale)}
+              {endDate ? formatRentalDate(endDate, locale) : '—'}
             </span>
           </p>
         </div>
@@ -179,9 +292,11 @@ export function RentalDateRangePicker({
             <span className="cm-date-range-total">{totalAmount}</span>
           </div>
         ) : (
-          <span className="cm-date-range-badge">
-            {days} {tr.booking.days}
-          </span>
+          startDate && endDate ? (
+            <span className="cm-date-range-badge">
+              {days} {tr.booking.days}
+            </span>
+          ) : null
         )}
       </div>
     );
@@ -204,82 +319,6 @@ export function RentalDateRangePicker({
     <div className="cm-date-range">
       {dateHeader}
       {pickerBody}
-    </div>
-  );
-}
-
-function DateField({
-  id,
-  label,
-  value,
-  displayValue,
-  min,
-  onChange,
-  variant = 'default',
-}: {
-  id: string;
-  label: string;
-  value: string;
-  displayValue: string;
-  min: string;
-  onChange: (value: string) => void;
-  variant?: 'default' | 'package';
-}) {
-  const {translations: tr} = useLocale();
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const openPicker = () => {
-    const input = inputRef.current;
-    if (!input) return;
-
-    input.focus({preventScroll: true});
-
-    if (typeof input.showPicker === 'function') {
-      try {
-        input.showPicker();
-        return;
-      } catch {
-        // showPicker can throw outside a direct user gesture
-      }
-    }
-
-    input.click();
-  };
-
-  return (
-    <div
-      className={`cm-date-range-field${variant === 'package' ? ' cm-date-range-field--package' : ''}`}
-    >
-      <button
-        type="button"
-        className="cm-date-range-field-trigger"
-        onClick={openPicker}
-        aria-haspopup="dialog"
-        aria-controls={id}
-        aria-label={`${label}: ${displayValue}`}
-      >
-        <span className="cm-date-range-field-label">{label}</span>
-        <span className="cm-date-range-field-value">{displayValue}</span>
-        {variant === 'package' ? (
-          <span className="cm-date-range-field-edit" aria-hidden>
-            <IconCalendar size={14} />
-            <span>{tr.booking.tapToChange}</span>
-          </span>
-        ) : (
-          <span className="cm-date-range-field-hint">{tr.booking.tapToChange}</span>
-        )}
-      </button>
-      <input
-        ref={inputRef}
-        id={id}
-        type="date"
-        className="cm-date-range-native"
-        value={value}
-        min={min}
-        onChange={(event) => onChange(event.target.value)}
-        aria-label={label}
-        tabIndex={-1}
-      />
     </div>
   );
 }

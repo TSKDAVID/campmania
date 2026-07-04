@@ -1,0 +1,144 @@
+mutation CreateRentalBookingDefinition {
+  metaobjectDefinitionCreate(
+    definition: {
+      type: "rental_booking"
+      name: "Rental booking"
+      description: "Tracks rental date holds and confirmed bookings per product"
+      displayNameKey: "product_gid"
+      access: {storefront: PUBLIC_READ}
+      fieldDefinitions: [
+        {
+          key: "product_gid"
+          name: "Product GID"
+          type: "single_line_text_field"
+          required: true
+        }
+        {
+          key: "variant_gid"
+          name: "Variant GID"
+          type: "single_line_text_field"
+          required: true
+        }
+        {
+          key: "start_date"
+          name: "Start date"
+          type: "date"
+          required: true
+        }
+        {
+          key: "end_date"
+          name: "End date"
+          type: "date"
+          required: true
+        }
+        {
+          key: "buffer_end_date"
+          name: "Buffer end date"
+          description: "end_date + 1 day for cleaning/transit"
+          type: "date"
+          required: true
+        }
+        {
+          key: "status"
+          name: "Status"
+          description: "held | confirmed | active | returned | cancelled"
+          type: "single_line_text_field"
+          required: true
+        }
+        {
+          key: "held_until"
+          name: "Hold expires at"
+          description: "UTC timestamp — only relevant when status=held"
+          type: "date_time"
+        }
+        {
+          key: "session_token"
+          name: "Session token"
+          description: "Browser session UUID tying hold to the customer"
+          type: "single_line_text_field"
+        }
+        {
+          key: "customer_gid"
+          name: "Customer GID"
+          type: "single_line_text_field"
+        }
+        {
+          key: "order_gid"
+          name: "Order GID"
+          type: "single_line_text_field"
+        }
+        {
+          key: "customer_email"
+          name: "Customer email"
+          type: "single_line_text_field"
+        }
+      ]
+    }
+  ) {
+    metaobjectDefinition {
+      id
+      type
+      name
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}
+
+mutation CreateRentalNotifyDefinition {
+  metaobjectDefinitionCreate(
+    definition: {
+      type: "rental_notify"
+      name: "Rental notify request"
+      description: "Customer email notification request for when rental dates become available"
+      displayNameKey: "customer_email"
+      access: {storefront: PUBLIC_READ}
+      fieldDefinitions: [
+        {
+          key: "product_gid"
+          name: "Product GID"
+          type: "single_line_text_field"
+          required: true
+        }
+        {
+          key: "start_date"
+          name: "Desired start"
+          type: "date"
+          required: true
+        }
+        {
+          key: "end_date"
+          name: "Desired end"
+          type: "date"
+          required: true
+        }
+        {
+          key: "customer_email"
+          name: "Customer email"
+          type: "single_line_text_field"
+          required: true
+        }
+        {
+          key: "notified"
+          name: "Notified"
+          description: "true once email was sent"
+          type: "boolean"
+        }
+      ]
+    }
+  ) {
+    metaobjectDefinition {
+      id
+      type
+      name
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}

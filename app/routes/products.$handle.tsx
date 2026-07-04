@@ -329,6 +329,7 @@ export default function Product() {
         isTrustedTier: trustedTier,
         depositAmount,
         onModeChange: setFulfillmentMode,
+        productGid: productId,
       }
     : null;
 

@@ -17,6 +17,7 @@ import {loadLoggedInCustomerKycTags} from '~/lib/trailrent/kyc-tags';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import kycCheckoutStyles from '~/styles/kyc-checkout.css?url';
+import rentalCalendarStyles from '~/styles/rental-calendar.css?url';
 import tailwindCss from './styles/tailwind.css?url';
 import {Layout as SiteLayout} from './components/Layout';
 import {
@@ -66,6 +67,7 @@ export function links() {
     {rel: 'stylesheet', href: resetStyles},
     {rel: 'stylesheet', href: appStyles},
     {rel: 'stylesheet', href: kycCheckoutStyles},
+    {rel: 'stylesheet', href: rentalCalendarStyles},
     {rel: 'stylesheet', href: FONTS_STYLESHEET},
     {
       rel: 'preconnect',

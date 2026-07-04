@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState, type ReactNode} from 'react';
+import {useCallback, useEffect, useMemo, useState, type ReactNode} from 'react';
 import {CartForm, type OptimisticCartLineInput} from '@shopify/hydrogen';
 import {useLocale} from '~/providers/LocaleProvider';
 import {
@@ -17,6 +17,7 @@ import {
   type DeliveryOption,
 } from '~/components/trailrent/DeliverySelector';
 import {getCartActionErrorMessage} from '~/lib/trailrent/cart-display';
+import {HoldCountdown} from '~/components/trailrent/HoldCountdown';
 
 export type FulfillmentMode = 'rent' | 'purchase';
 
@@ -29,35 +30,27 @@ export type RentToOwnOffer = {
 export type RentalProductFormProps = {
   rentVariantId: string;
   rentVariantAvailable?: boolean;
-  /** Max units Shopify allows in cart (rental days must not exceed this when tracked). */
   rentSellableQuantity?: number;
   buyVariantId?: string;
   buyAvailable: boolean;
-  /** Dedicated Buy variant exists — checkout charges correct purchase price. */
   buyCheckoutReady?: boolean;
   productTitle: string;
   dailyRate: number;
-  /** Compare-at daily rate shown on PDP (kit subtotal before bundle discount). */
   compareAtDailyRate?: number;
   purchasePrice: number;
   rentToOwnOffer?: RentToOwnOffer;
   isTrustedTier?: boolean;
   onSuccess?: () => void;
   onModeChange?: (mode: FulfillmentMode) => void;
-  /** Hides duplicate product title when shown beside the page header. */
   compact?: boolean;
-  /** Two-column booking layout for full-width solo product pages. */
   layout?: 'stacked' | 'wide';
-  /** Optional actions beside the booking header (e.g. gear builder shortcuts). */
   headerActions?: ReactNode;
-  /** Price display rendered inside the booking card header. */
   priceSlot?: ReactNode;
-  /** CampShare-style unified dates + CTA row for package PDPs. */
   packageBooking?: boolean;
-  /** Included kit panel rendered inside the package booking grid. */
   includedSlot?: ReactNode;
-  /** Per-item security deposit (GEL) from product metafield. */
   depositAmount?: number;
+  /** Shopify product GID for availability checks */
+  productGid?: string;
 };
 
 export function buildRentalLineAttributes(options: {
@@ -74,6 +67,9 @@ export function buildRentalLineAttributes(options: {
   quotedDailyRate?: number;
   quotedCompareAtDaily?: number;
   depositAmount?: number;
+  holdSessionToken?: string;
+  holdUntil?: string;
+  holdBookingId?: string;
 }): Array<{key: string; value: string}> {
   const {
     mode,
@@ -89,6 +85,9 @@ export function buildRentalLineAttributes(options: {
     quotedDailyRate,
     quotedCompareAtDaily,
     depositAmount,
+    holdSessionToken,
+    holdUntil,
+    holdBookingId,
   } = options;
   const isPurchase = mode === 'purchase';
 
@@ -147,6 +146,15 @@ export function buildRentalLineAttributes(options: {
         value: String(depositAmount),
       });
     }
+    if (holdSessionToken) {
+      attributes.push({key: '_hold_session_token', value: holdSessionToken});
+    }
+    if (holdUntil) {
+      attributes.push({key: '_hold_until', value: holdUntil});
+    }
+    if (holdBookingId) {
+      attributes.push({key: '_hold_booking_id', value: holdBookingId});
+    }
   }
 
   return attributes;
@@ -174,6 +182,7 @@ export function RentalProductForm({
   packageBooking = false,
   includedSlot,
   depositAmount = 0,
+  productGid,
 }: RentalProductFormProps) {
   const {translations: tr} = useLocale();
   const defaults = getDefaultDateRange();
@@ -181,6 +190,19 @@ export function RentalProductForm({
   const [startDate, setStartDate] = useState(defaults.start);
   const [endDate, setEndDate] = useState(defaults.end);
   const [mode, setMode] = useState<FulfillmentMode>('rent');
+
+  // Hold state
+  const [sessionToken] = useState(() => crypto.randomUUID());
+  const [holdState, setHoldState] = useState<{
+    active: boolean;
+    heldUntil: string | null;
+    bookingId: string | null;
+    error: string | null;
+    creating: boolean;
+  }>({active: false, heldUntil: null, bookingId: null, error: null, creating: false});
+
+  // Notify state
+  const [notifySuccess, setNotifySuccess] = useState(false);
 
   const showBuyToggle = buyAvailable && purchasePrice > 0;
   const isRentMode = mode === 'rent';
@@ -203,7 +225,6 @@ export function RentalProductForm({
   );
 
   const activeVariantId = isRentMode ? rentVariantId : (buyVariantId ?? rentVariantId);
-  // Daily rate × rental days — Shopify line quantity matches billable days.
   const cartQuantity = isRentMode ? rentalPricing.days : 1;
   const rentExceedsInventory =
     isRentMode &&
@@ -240,6 +261,9 @@ export function RentalProductForm({
               ? compareAtDailyRate
               : undefined,
           depositAmount: isRentMode ? depositAmount : undefined,
+          holdSessionToken: holdState.active ? sessionToken : undefined,
+          holdUntil: holdState.heldUntil ?? undefined,
+          holdBookingId: holdState.bookingId ?? undefined,
         }),
       },
     ],
@@ -261,6 +285,10 @@ export function RentalProductForm({
       compareAtDailyRate,
       purchasePrice,
       depositAmount,
+      holdState.active,
+      holdState.heldUntil,
+      holdState.bookingId,
+      sessionToken,
     ],
   );
 
@@ -275,6 +303,102 @@ export function RentalProductForm({
   const setFulfillmentMode = (next: FulfillmentMode) => {
     setMode(next);
   };
+
+  // Create hold before adding to cart
+  const createHold = useCallback(async () => {
+    if (!productGid || !isRentMode || !datesValid) return true;
+
+    setHoldState((prev) => ({...prev, creating: true, error: null}));
+
+    try {
+      const res = await fetch('/api/rental/hold', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          product_id: productGid,
+          variant_id: rentVariantId,
+          start_date: startDate,
+          end_date: endDate,
+          session_token: sessionToken,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        success?: boolean;
+        held_until?: string;
+        booking_id?: string;
+      };
+
+      if (!res.ok || !data.success) {
+        const heldUntilMsg = data.held_until
+          ? ` ${tr.booking.calendarSuggestWait.replace('{time}', formatTimeRemaining(data.held_until))}`
+          : '';
+        setHoldState({
+          active: false,
+          heldUntil: null,
+          bookingId: null,
+          error: `${tr.booking.calendarUnavailable}${heldUntilMsg}`,
+          creating: false,
+        });
+        return false;
+      }
+
+      setHoldState({
+        active: true,
+        heldUntil: data.held_until ?? null,
+        bookingId: data.booking_id ?? null,
+        error: null,
+        creating: false,
+      });
+      return true;
+    } catch {
+      setHoldState((prev) => ({
+        ...prev,
+        creating: false,
+        error: 'Hold creation failed',
+      }));
+      return false;
+    }
+  }, [productGid, isRentMode, datesValid, rentVariantId, startDate, endDate, sessionToken, tr.booking]);
+
+  const releaseHold = useCallback(async () => {
+    if (!holdState.active) return;
+    try {
+      await fetch('/api/rental/release', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          session_token: sessionToken,
+          product_id: productGid,
+        }),
+      });
+    } catch {
+      // Best effort
+    }
+    setHoldState({active: false, heldUntil: null, bookingId: null, error: null, creating: false});
+  }, [holdState.active, sessionToken, productGid]);
+
+  const handleNotifyRequest = useCallback(
+    async (email: string, start: string, end: string) => {
+      if (!productGid) return;
+      try {
+        await fetch('/api/rental/notify', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            product_id: productGid,
+            start_date: start,
+            end_date: end,
+            email,
+          }),
+        });
+        setNotifySuccess(true);
+      } catch {
+        // Silent fail
+      }
+    },
+    [productGid],
+  );
 
   const usePackageRentLayout = packageBooking && isRentMode;
 
@@ -311,21 +435,66 @@ export function RentalProductForm({
             {addError}
           </p>
         ) : null}
+        {holdState.error ? (
+          <p className="cm-rental-status cm-rental-status--error" role="alert">
+            {holdState.error}
+          </p>
+        ) : null}
+
+        {holdState.active && holdState.heldUntil ? (
+          <HoldCountdown
+            heldUntil={holdState.heldUntil}
+            onExpire={releaseHold}
+          />
+        ) : null}
+
         <button
           type="submit"
-          disabled={!canSubmit || fetcher.state !== 'idle'}
-          onClick={() => {
-            if (canSubmit && fetcher.state === 'idle') {
-              onSuccess?.();
+          disabled={!canSubmit || fetcher.state !== 'idle' || holdState.creating}
+          onClick={async (e) => {
+            if (!canSubmit || fetcher.state !== 'idle') return;
+
+            // If we have availability checks enabled and no active hold, create one first
+            if (productGid && isRentMode && !holdState.active) {
+              e.preventDefault();
+              const success = await createHold();
+              if (success) {
+                // Re-submit the form after hold is created
+                const form = (e.target as HTMLButtonElement).closest('form');
+                if (form) {
+                  form.requestSubmit();
+                }
+              }
+              return;
             }
+
+            onSuccess?.();
           }}
           className="tr-btn-primary cm-rental-submit cm-rental-submit--package disabled:cursor-not-allowed disabled:opacity-50"
         >
           <IconCart size={16} />
-          {submitLabel}
+          {holdState.creating ? '...' : submitLabel}
         </button>
       </div>
     );
+  };
+
+  const datePickerProps = {
+    startDate,
+    endDate,
+    onStartDateChange: (v: string) => {
+      setStartDate(v);
+      // Reset hold when dates change
+      if (holdState.active) releaseHold();
+    },
+    onEndDateChange: (v: string) => {
+      setEndDate(v);
+      if (holdState.active) releaseHold();
+    },
+    productId: productGid,
+    sessionToken,
+    onNotifyRequest: handleNotifyRequest,
+    notifySuccess,
   };
 
   return (
@@ -381,12 +550,7 @@ export function RentalProductForm({
                 aria-hidden={!isRentMode}
               >
                 <div className="cm-rental-field cm-rental-field--mode">
-                  <RentalDateRangePicker
-                    startDate={startDate}
-                    endDate={endDate}
-                    onStartDateChange={setStartDate}
-                    onEndDateChange={setEndDate}
-                  />
+                  <RentalDateRangePicker {...datePickerProps} />
                 </div>
               </div>
               <div
@@ -435,11 +599,8 @@ export function RentalProductForm({
                   <div className="cm-package-booking-panel__dates">
                     <RentalDateRangePicker
                       layout="package"
-                      startDate={startDate}
-                      endDate={endDate}
-                      onStartDateChange={setStartDate}
-                      onEndDateChange={setEndDate}
                       totalAmount={formatGel(displayTotal)}
+                      {...datePickerProps}
                     />
                   </div>
                   {includedSlot ? (
@@ -513,4 +674,12 @@ export function RentalProductForm({
       </div>
     </div>
   );
+}
+
+function formatTimeRemaining(isoTimestamp: string): string {
+  const diff = new Date(isoTimestamp).getTime() - Date.now();
+  if (diff <= 0) return '0:00';
+  const minutes = Math.floor(diff / 60_000);
+  const seconds = Math.floor((diff % 60_000) / 1000);
+  return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
 }

@@ -337,6 +337,139 @@ export async function adminGetCustomerTags(
   return data.customer?.tags ?? [];
 }
 
+// ---------------------------------------------------------------------------
+// Metaobject CRUD helpers
+// ---------------------------------------------------------------------------
+
+type MetaobjectField = {key: string; value: string};
+
+export type MetaobjectNode = {
+  id: string;
+  fields: Array<{key: string; value: string | null}>;
+};
+
+export async function adminMetaobjectCreate(
+  env: AdminEnv,
+  type: string,
+  fields: MetaobjectField[],
+): Promise<{id: string}> {
+  const data = await adminGraphql<{
+    metaobjectCreate: {
+      metaobject: {id: string} | null;
+      userErrors: Array<{message: string}>;
+    };
+  }>(
+    env,
+    `#graphql
+      mutation MetaobjectCreate($metaobject: MetaobjectCreateInput!) {
+        metaobjectCreate(metaobject: $metaobject) {
+          metaobject { id }
+          userErrors { message }
+        }
+      }
+    `,
+    {metaobject: {type, fields}},
+  );
+
+  const error = data.metaobjectCreate.userErrors[0]?.message;
+  if (error) throw new Error(error);
+  if (!data.metaobjectCreate.metaobject) throw new Error('Metaobject create returned null');
+  return {id: data.metaobjectCreate.metaobject.id};
+}
+
+export async function adminMetaobjectUpdate(
+  env: AdminEnv,
+  id: string,
+  fields: MetaobjectField[],
+): Promise<void> {
+  const data = await adminGraphql<{
+    metaobjectUpdate: {userErrors: Array<{message: string}>};
+  }>(
+    env,
+    `#graphql
+      mutation MetaobjectUpdate($id: ID!, $metaobject: MetaobjectUpdateInput!) {
+        metaobjectUpdate(id: $id, metaobject: $metaobject) {
+          userErrors { message }
+        }
+      }
+    `,
+    {id, metaobject: {fields}},
+  );
+
+  const error = data.metaobjectUpdate.userErrors[0]?.message;
+  if (error) throw new Error(error);
+}
+
+export async function adminMetaobjectDelete(
+  env: AdminEnv,
+  id: string,
+): Promise<void> {
+  const data = await adminGraphql<{
+    metaobjectDelete: {userErrors: Array<{message: string}>};
+  }>(
+    env,
+    `#graphql
+      mutation MetaobjectDelete($id: ID!) {
+        metaobjectDelete(id: $id) {
+          userErrors { message }
+        }
+      }
+    `,
+    {id},
+  );
+
+  const error = data.metaobjectDelete.userErrors[0]?.message;
+  if (error) throw new Error(error);
+}
+
+export async function adminMetaobjectsByType(
+  env: AdminEnv,
+  type: string,
+  queryFilter?: string,
+  first = 50,
+): Promise<MetaobjectNode[]> {
+  const nodes: MetaobjectNode[] = [];
+  let cursor: string | null = null;
+  let hasMore = true;
+
+  type MetaobjectsResult = {
+    metaobjects: {
+      nodes: MetaobjectNode[];
+      pageInfo: {hasNextPage: boolean; endCursor: string | null};
+    };
+  };
+
+  while (hasMore) {
+    const data: MetaobjectsResult = await adminGraphql<MetaobjectsResult>(
+      env,
+      `#graphql
+        query MetaobjectsByType($type: String!, $first: Int!, $after: String, $query: String) {
+          metaobjects(type: $type, first: $first, after: $after, query: $query) {
+            nodes {
+              id
+              fields { key value }
+            }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      `,
+      {type, first, after: cursor, query: queryFilter ?? null},
+    );
+
+    nodes.push(...data.metaobjects.nodes);
+    hasMore = data.metaobjects.pageInfo.hasNextPage;
+    cursor = data.metaobjects.pageInfo.endCursor;
+
+    if (nodes.length >= 250) break;
+  }
+
+  return nodes;
+}
+
+// ---------------------------------------------------------------------------
+// KYC helpers
+// ---------------------------------------------------------------------------
+
 export async function applyKycCustomerUpdate(
   env: AdminEnv,
   customerId: string,
