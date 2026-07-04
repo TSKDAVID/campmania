@@ -25,18 +25,18 @@
 /* Dropdown panel */
 .cm-calendar-dropdown {
   position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 90;
-  min-width: 300px;
+  width: 260px;
   background: var(--color-bg, #fff);
   border: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.08));
-  border-radius: 14px;
+  border-radius: 10px;
   box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.1),
-    0 2px 8px rgba(0, 0, 0, 0.05);
-  padding: 16px;
+    0 6px 20px rgba(0, 0, 0, 0.1),
+    0 2px 6px rgba(0, 0, 0, 0.04);
+  padding: 10px;
   animation: cmCalendarFadeIn 0.18s ease-out;
 }
 
@@ -61,11 +61,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 6px;
 }
 
 .cm-calendar-nav__title {
-  font-size: 0.9375rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--color-text, #1a1a1a);
   letter-spacing: 0.01em;
@@ -75,11 +75,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   border: none;
   background: transparent;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
   color: var(--color-text-muted, #666);
   transition: background 0.15s, color 0.15s;
@@ -91,33 +91,33 @@
 }
 
 .cm-calendar-nav__btn svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
 }
 
 /* Weekday header */
 .cm-calendar-weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-  margin-bottom: 4px;
+  gap: 1px;
+  margin-bottom: 2px;
 }
 
 .cm-calendar-weekday {
   text-align: center;
-  font-size: 0.6875rem;
+  font-size: 0.58rem;
   font-weight: 500;
   color: var(--color-text-muted, #999);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 4px 0;
+  letter-spacing: 0.04em;
+  padding: 2px 0;
 }
 
 /* Day grid */
 .cm-calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+  gap: 1px;
 }
 
 /* Individual day cell */
@@ -127,11 +127,11 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 1;
+  height: 30px;
   border: none;
   background: transparent;
-  border-radius: 10px;
-  font-size: 0.8125rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
   font-weight: 450;
   color: var(--color-text, #1a1a1a);
   cursor: pointer;
@@ -153,11 +153,11 @@
 .cm-calendar-day--today::after {
   content: '';
   position: absolute;
-  bottom: 3px;
+  bottom: 2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 4px;
-  height: 4px;
+  width: 3px;
+  height: 3px;
   border-radius: 50%;
   background: var(--color-pine, #3c5a3c);
 }
@@ -186,9 +186,9 @@
 .cm-calendar-day--held::before {
   content: '';
   position: absolute;
-  inset: 2px;
+  inset: 1px;
   border: 1px dashed rgba(184, 134, 11, 0.35);
-  border-radius: 8px;
+  border-radius: 5px;
   pointer-events: none;
 }
 
@@ -198,7 +198,7 @@
   background: var(--color-pine, #3c5a3c);
   color: #fff;
   font-weight: 600;
-  border-radius: 10px;
+  border-radius: 6px;
 }
 
 .cm-calendar-day--selected-start:hover,
@@ -220,10 +220,10 @@
 /* Selection hint (what step the user is on) */
 .cm-calendar-hint {
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.65rem;
   color: var(--color-text-muted, #888);
-  margin-top: 8px;
-  padding-top: 8px;
+  margin-top: 6px;
+  padding-top: 5px;
   border-top: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.06));
 }
 
@@ -256,30 +256,31 @@
 
 /* Notify Me inline card */
 .cm-calendar-notify {
-  margin-top: 12px;
-  padding: 12px;
+  margin-top: 6px;
+  padding: 8px;
   background: var(--color-bg-soft, rgba(0, 0, 0, 0.02));
-  border-radius: 10px;
+  border-radius: 7px;
   border: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.06));
 }
 
 .cm-calendar-notify__prompt {
-  font-size: 0.8125rem;
+  font-size: 0.68rem;
   color: var(--color-text, #1a1a1a);
-  margin: 0 0 8px;
+  margin: 0 0 5px;
 }
 
 .cm-calendar-notify__form {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
 .cm-calendar-notify__input {
   flex: 1;
-  padding: 6px 10px;
+  min-width: 0;
+  padding: 4px 8px;
   border: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.12));
-  border-radius: 8px;
-  font-size: 0.8125rem;
+  border-radius: 5px;
+  font-size: 0.68rem;
   outline: none;
   transition: border-color 0.15s;
 }
@@ -289,12 +290,12 @@
 }
 
 .cm-calendar-notify__btn {
-  padding: 6px 14px;
+  padding: 4px 10px;
   background: var(--color-pine, #3c5a3c);
   color: #fff;
   border: none;
-  border-radius: 8px;
-  font-size: 0.8125rem;
+  border-radius: 5px;
+  font-size: 0.68rem;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -311,7 +312,7 @@
 }
 
 .cm-calendar-notify__success {
-  font-size: 0.8125rem;
+  font-size: 0.68rem;
   color: var(--color-pine, #3c5a3c);
   margin: 0;
 }
@@ -319,12 +320,12 @@
 /* Calendar toast for unavailable resets */
 .cm-calendar-toast {
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.65rem;
   color: var(--color-amber, #b8860b);
   background: rgba(184, 134, 11, 0.06);
-  border-radius: 8px;
-  padding: 6px 10px;
-  margin-top: 8px;
+  border-radius: 5px;
+  padding: 4px 8px;
+  margin-top: 5px;
   animation: cmCalendarFadeIn 0.2s ease-out;
 }
 
@@ -376,16 +377,13 @@
 }
 
 /* Responsive adjustments */
-@media (max-width: 420px) {
+@media (max-width: 360px) {
   .cm-calendar-dropdown {
-    min-width: unset;
-    width: calc(100vw - 32px);
-    left: 50%;
-    transform: translateX(-50%);
-    border-radius: 12px;
+    width: 230px;
   }
 
   .cm-calendar-day {
-    font-size: 0.75rem;
+    height: 26px;
+    font-size: 0.65rem;
   }
 }
