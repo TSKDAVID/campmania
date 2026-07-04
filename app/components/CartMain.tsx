@@ -100,10 +100,10 @@ export function CartMain({
           {isAside ? (
             <div className="cm-cart-aside">
               <div className="cm-cart-aside-scroll">
-                <section className="cm-cart-aside-panel" aria-labelledby="cart-lines">
-                  <p id="cart-lines" className="cm-cart-aside-section-label">
+                <section className="cm-cart-aside-panel" aria-labelledby="cart-lines-heading">
+                  <h4 id="cart-lines-heading" className="cm-cart-aside-section-label">
                     {tr.cart.itemsSection}
-                  </p>
+                  </h4>
                   <ul className="cm-cart-lines cm-cart-lines--aside">
                     {visibleLines.map((line) => (
                       <CartLineItem

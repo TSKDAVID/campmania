@@ -62,7 +62,9 @@ export function CartSummary({
     // #endregion
   }, [checkoutGate.allowed, checkoutGate.reason, securityGate.path, securityGate.verified, hasRentalLines]);
   const className =
-    layout === 'page' ? 'cart-summary-page cm-cart-summary' : 'cart-summary-aside cm-cart-summary';
+    layout === 'page'
+      ? 'cart-summary-page cm-cart-summary'
+      : 'cart-summary-aside cm-cart-summary cm-cart-summary--aside';
   const summaryId = useId();
   const discountsHeadingId = useId();
   const discountCodeInputId = useId();

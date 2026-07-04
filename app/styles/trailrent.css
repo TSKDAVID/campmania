@@ -3781,11 +3781,11 @@
   }
 
   .cm-cart-lines--aside {
-    @apply flex flex-col divide-y divide-charcoal/10;
+    @apply flex flex-col gap-3;
   }
 
   .cm-cart-lines--aside .cm-cart-line-card {
-    @apply gap-3.5 border-0 bg-transparent p-4;
+    @apply gap-4 rounded-xl border border-charcoal/8 bg-white p-4 shadow-[0_2px_12px_rgba(42,42,42,0.05)];
   }
 
   .cm-cart-aside {
@@ -3793,21 +3793,21 @@
   }
 
   .cm-cart-aside-scroll {
-    @apply min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-4;
+    @apply min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 py-5;
     -webkit-overflow-scrolling: touch;
   }
 
   .cm-cart-aside-panel {
-    @apply border border-charcoal/12 bg-white;
+    @apply border-0 bg-transparent;
   }
 
   .cm-cart-aside-section-label {
-    @apply m-0 border-b border-charcoal/10 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted;
+    @apply m-0 mb-3 px-0 py-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted;
     font-family: var(--font-label);
   }
 
   .cm-cart-aside-delivery {
-    @apply mt-4 border border-charcoal/12 bg-white;
+    @apply mt-6 rounded-xl border border-charcoal/8 bg-white shadow-[0_2px_12px_rgba(42,42,42,0.04)];
   }
 
   .cm-cart-aside-delivery .cm-delivery {
@@ -3815,29 +3815,30 @@
   }
 
   .cm-cart-aside-footer {
-    @apply shrink-0 border-t border-charcoal/12 bg-white px-3 py-3;
+    @apply shrink-0 border-t border-charcoal/10 bg-white px-5 py-4 shadow-[0_-6px_24px_rgba(42,42,42,0.06)];
   }
 
-  .cm-cart-aside-footer .cm-cart-summary {
-    @apply pt-0;
+  .cm-cart-aside-footer .cm-cart-summary,
+  .cm-cart-summary--aside {
+    @apply border-0 bg-transparent pt-0 shadow-none;
   }
 
   .cm-cart-subtotal--aside {
-    @apply mb-2 border-0 pb-0;
+    @apply mb-3 flex items-baseline justify-between gap-4 border-0 border-t border-charcoal/10 pb-0 pt-3;
   }
 
   .cm-cart-subtotal--aside dt {
-    @apply text-[10px] font-semibold uppercase tracking-[0.12em] text-muted;
+    @apply text-xs font-semibold uppercase tracking-[0.12em] text-charcoal/70;
     font-family: var(--font-label);
   }
 
   .cm-cart-subtotal--aside dd {
-    @apply font-display text-xl font-bold text-pine;
+    @apply font-display text-2xl font-bold tabular-nums text-pine;
   }
 
   .cm-cart-aside-footer .cm-rental-security {
     margin-top: 0;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
   }
 
   .cm-cart-aside-footer .cm-cart-checkout-blocked {
@@ -3845,19 +3846,19 @@
   }
 
   .cm-cart-aside-footer .cm-cart-checkout {
-    @apply mt-0;
+    @apply mt-0 rounded-xl px-6 py-4 text-sm shadow-none transition hover:-translate-y-px;
   }
 
   .cm-cart-aside-footer .cm-cart-aside-note {
-    @apply mt-2 border-t border-charcoal/8 pt-2 text-xs;
+    @apply mt-3 border-0 pt-0 text-[11px] leading-relaxed text-muted/80;
   }
 
   .cm-cart-line-card {
-    @apply flex gap-3 rounded-none border border-charcoal/15 bg-oatmeal/80 p-3;
+    @apply flex gap-3.5 rounded-xl border border-charcoal/10 bg-white p-3.5;
   }
 
   .cm-cart-line--nested .cm-cart-line-card {
-    @apply border-stone/50 bg-mist/40 p-2.5 shadow-none;
+    @apply rounded-lg border-stone/50 bg-mist/40 p-2.5 shadow-none;
   }
 
   .cm-cart-line-media {
@@ -3866,7 +3867,12 @@
 
   .cm-cart-line-image,
   .cm-cart-line-image-fallback {
-    @apply h-[4.5rem] w-[4.5rem] rounded-none object-cover;
+    @apply h-[5.5rem] w-[5.5rem] rounded-lg object-cover;
+  }
+
+  .cm-cart-lines--aside .cm-cart-line-image,
+  .cm-cart-lines--aside .cm-cart-line-image-fallback {
+    @apply h-24 w-24;
   }
 
   .cm-cart-line-image-fallback {
@@ -3874,39 +3880,56 @@
   }
 
   .cm-cart-line-body {
-    @apply min-w-0 flex-1;
+    @apply flex min-w-0 flex-1 flex-col;
   }
 
   .cm-cart-line-header {
-    @apply flex items-start justify-between gap-2;
+    @apply flex items-start justify-between gap-3;
   }
 
   .cm-cart-line-title {
-    @apply font-body text-sm font-semibold leading-snug text-charcoal no-underline transition hover:text-forest;
+    @apply font-body text-[0.9375rem] font-semibold leading-snug text-charcoal no-underline transition hover:text-forest;
+  }
+
+  .cm-cart-lines--aside .cm-cart-line-title {
+    @apply font-display text-base leading-tight;
   }
 
   .cm-cart-line-remove {
-    @apply shrink-0 rounded-md px-1.5 py-0.5 font-body text-xs font-medium text-muted transition hover:bg-stone/60 hover:text-charcoal;
+    @apply shrink-0 rounded-lg px-2 py-1 font-body text-xs font-medium text-muted transition hover:bg-stone/50 hover:text-charcoal;
+  }
+
+  .cm-cart-line-remove--icon {
+    @apply flex h-8 w-8 items-center justify-center p-0 text-charcoal/50 hover:bg-stone/60 hover:text-charcoal;
   }
 
   .cm-cart-line-options {
-    @apply mt-1 list-none p-0 text-xs text-muted;
+    @apply mt-1.5 list-none p-0 text-xs text-muted;
   }
 
   .cm-cart-line-meta {
-    @apply mt-2 space-y-1 text-xs text-muted;
+    @apply mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted;
+  }
+
+  .cm-cart-line-meta > div {
+    @apply flex items-center;
   }
 
   .cm-cart-line-meta dd {
     @apply m-0;
   }
 
+  .cm-cart-line-meta > div:not(:first-child) dd::before {
+    content: '·';
+    @apply mr-2 text-stone;
+  }
+
   .cm-cart-line-badge {
-    @apply inline-flex rounded-full bg-moss/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-moss;
+    @apply inline-flex rounded-md border border-terracotta/25 bg-terracotta/8 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-charcoal;
   }
 
   .cm-cart-line-bundle {
-    @apply mt-2 rounded-xl bg-mist/60 px-2.5 py-2 text-xs text-muted;
+    @apply mt-2 rounded-lg bg-mist/80 px-3 py-2 text-xs text-muted;
   }
 
   .cm-cart-line-bundle-label {
@@ -3918,7 +3941,7 @@
   }
 
   .cm-cart-line-footer {
-    @apply mt-3 flex items-end justify-between gap-3;
+    @apply mt-auto flex items-center justify-between gap-4 pt-3;
   }
 
   .cm-cart-line-price {
@@ -3926,7 +3949,7 @@
   }
 
   .cm-cart-line-price-total {
-    @apply font-body text-base font-bold tabular-nums text-pine;
+    @apply font-body text-lg font-bold tabular-nums text-pine;
   }
 
   .cm-cart-line-price-detail {
@@ -3938,7 +3961,7 @@
   }
 
   .cm-cart-line-qty {
-    @apply flex flex-col items-end gap-1;
+    @apply flex shrink-0 flex-col items-end gap-1;
   }
 
   .cm-cart-line-qty-label {
@@ -3946,19 +3969,27 @@
   }
 
   .cm-cart-line-qty-controls {
-    @apply inline-flex items-center gap-1 rounded-full border border-stone/80 bg-mist/40 p-0.5;
+    @apply inline-flex items-center gap-0.5 rounded-lg border border-charcoal/12 bg-mist/60 p-0.5;
   }
 
   .cm-cart-line-qty-btn {
-    @apply flex h-7 w-7 items-center justify-center rounded-full font-body text-base leading-none text-charcoal transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40;
+    @apply flex h-7 w-7 items-center justify-center rounded-md font-body text-base leading-none text-charcoal transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40;
   }
 
   .cm-cart-line-qty-value {
-    @apply min-w-[1.25rem] text-center text-sm font-semibold tabular-nums text-charcoal;
+    @apply min-w-[1.5rem] px-1 text-center text-sm font-semibold tabular-nums text-charcoal;
+  }
+
+  .cm-cart-line-qty--readonly {
+    @apply flex-row items-center gap-1.5;
+  }
+
+  .cm-cart-line-qty--readonly .cm-cart-line-qty-label {
+    @apply text-[10px];
   }
 
   .cm-cart-line-qty--readonly .cm-cart-line-qty-value {
-    @apply rounded-full bg-white px-2 py-0.5 text-xs;
+    @apply rounded-md border border-charcoal/10 bg-mist/60 px-2.5 py-1 text-xs font-semibold;
   }
 
   .cm-cart-line-children-wrap {
@@ -3991,11 +4022,11 @@
   }
 
   .cm-cart-checkout {
-    @apply mt-1 w-full justify-center text-center no-underline;
+    @apply mt-1 w-full justify-center rounded-xl px-6 py-4 text-center text-sm no-underline;
   }
 
   .cm-cart-aside-note {
-    @apply m-0 mt-3 text-center text-xs leading-relaxed text-muted;
+    @apply m-0 mt-3 text-center text-[11px] leading-relaxed text-muted/80;
   }
 
   .cm-cart-empty {
@@ -4117,7 +4148,7 @@
   }
 
   .cm-cart-drawer__header-icon {
-    @apply flex h-9 w-9 shrink-0 items-center justify-center border border-charcoal/12 bg-mist text-forest;
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-charcoal/10 bg-mist text-forest;
   }
 
   .cm-cart-drawer__header h3 {
@@ -4126,7 +4157,7 @@
 
   .cm-cart-drawer__header .close,
   .cm-cart-drawer__close {
-    @apply flex h-10 w-10 shrink-0 items-center justify-center border border-charcoal/12 bg-white text-charcoal opacity-100 transition hover:border-charcoal/30 hover:bg-mist;
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-charcoal/10 bg-white text-charcoal opacity-100 transition hover:border-charcoal/25 hover:bg-mist;
     width: 2.5rem;
   }
 
