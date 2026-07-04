@@ -88,7 +88,7 @@ export function CartMain({
 
   return (
     <section
-      className={`cart-main${isAside ? ' cart-main--aside' : ''}${
+      className={`cart-main w-full${isAside ? ' cart-main--aside' : ''}${
         withDiscount ? ' with-discount' : ''
       }`}
       aria-label={layout === 'page' ? 'Cart page' : 'Cart drawer'}
@@ -96,7 +96,7 @@ export function CartMain({
       <CartEmpty hidden={linesCount} layout={layout} />
 
       {linesCount ? (
-        <div className={`cart-details${isAside ? ' cart-details--aside' : ''}`}>
+        <div className={`cart-details w-full${isAside ? ' cart-details--aside' : ''}`}>
           {isAside ? (
             <div className="cm-cart-aside">
               <div className="cm-cart-aside-scroll">

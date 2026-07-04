@@ -5,7 +5,7 @@
   --header-height: 3.75rem;
   --site-top-height: var(--header-height);
   --cm-hero-viewport-height: calc(100svh - var(--site-top-height));
-  --cm-cart-aside-width: 36rem;
+  --cm-cart-aside-width: 30rem;
 }
 
 html,
@@ -656,8 +656,10 @@ body {
   -webkit-backdrop-filter: blur(7px);
 }
 
-.overlay--cart-glass aside {
-  background: color-mix(in srgb, var(--ed-color-paper) 84%, transparent);
+.overlay--cart-glass aside.cm-cart-drawer {
+  background: var(--ed-color-paper, #ece9e1);
+  width: min(var(--aside-width), 100vw);
+  max-width: 30rem;
 }
 
 @media (max-width: 63.99em) {
@@ -3512,12 +3514,13 @@ html[lang='ka'] .cm-pdp-specs-panel__content {
 
 .cm-cart-lines--aside .cm-cart-line-card {
   border: 1px solid color-mix(in srgb, var(--ed-color-ink) 8%, transparent);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--ed-color-paper);
   box-shadow: var(--cm-shadow-hardSm);
   align-items: flex-start;
-  gap: 0.625rem;
-  padding: 0.65rem;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  width: 100%;
 }
 
 .cm-cart-line-qty-controls {
