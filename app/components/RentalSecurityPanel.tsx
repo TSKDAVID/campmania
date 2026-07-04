@@ -333,16 +333,27 @@ export function RentalSecurityPanel({
           {path === 'kyc' ? (
             <div className="cm-rental-security__kyc-actions">
               {!loggedIn ? (
-                <p className="text-sm">
-                  <Link
-                    to={`/account/login?return_to=${encodeURIComponent('/cart')}`}
-                    className="text-moss underline"
-                  >
-                    {tr.kyc.signIn}
-                  </Link>
-                  {' — '}
-                  {tr.kyc.loginRequired}
-                </p>
+                isAside ? (
+                  <p className="cm-rental-security__aside-login">
+                    <Link
+                      to={`/account/login?return_to=${encodeURIComponent('/cart')}`}
+                      className="cm-rental-security__aside-login-link"
+                    >
+                      {tr.kyc.signIn}
+                    </Link>
+                  </p>
+                ) : (
+                  <p className="text-sm">
+                    <Link
+                      to={`/account/login?return_to=${encodeURIComponent('/cart')}`}
+                      className="text-moss underline"
+                    >
+                      {tr.kyc.signIn}
+                    </Link>
+                    {' — '}
+                    {tr.kyc.loginRequired}
+                  </p>
+                )
               ) : (
                 <>
                   <button

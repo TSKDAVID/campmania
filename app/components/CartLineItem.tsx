@@ -18,6 +18,7 @@ import {
   resolveCartLineUnitPrice,
 } from '~/lib/trailrent/cart-display';
 import {PriceWithCompare} from '~/components/trailrent/PriceWithCompare';
+import {IconTrash} from '~/components/trailrent/Icons';
 export type CartLine = OptimisticCartLine<CartApiQueryFragment>;
 
 export function CartLineItem({
@@ -65,9 +66,9 @@ export function CartLineItem({
               alt={title}
               aspectRatio="1/1"
               data={image}
-              height={88}
+              height={layout === 'aside' ? 56 : 88}
               loading="lazy"
-              width={88}
+              width={layout === 'aside' ? 56 : 88}
               className="cm-cart-line-image"
             />
           ) : (
@@ -88,6 +89,7 @@ export function CartLineItem({
               {product.title}
             </Link>
             <CartLineRemoveButton
+              layout={layout}
               lineIds={[id]}
               disabled={!!line.isOptimistic}
               label={tr.cart.remove}
@@ -279,14 +281,18 @@ function CartLineQuantity({
 }
 
 function CartLineRemoveButton({
+  layout,
   lineIds,
   disabled,
   label,
 }: {
+  layout: CartLayout;
   lineIds: string[];
   disabled: boolean;
   label: string;
 }) {
+  const isAside = layout === 'aside';
+
   return (
     <CartForm
       fetcherKey={getUpdateKey(lineIds)}
@@ -296,11 +302,18 @@ function CartLineRemoveButton({
     >
       <button
         type="submit"
-        className="cm-cart-line-remove"
+        className={`cm-cart-line-remove${isAside ? ' cm-cart-line-remove--icon' : ''}`}
         disabled={disabled}
         aria-label={label}
       >
-        {label}
+        {isAside ? (
+          <>
+            <IconTrash size={15} aria-hidden />
+            <span className="sr-only">{label}</span>
+          </>
+        ) : (
+          label
+        )}
       </button>
     </CartForm>
   );

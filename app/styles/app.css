@@ -95,8 +95,9 @@ img {
   box-shadow: 0 0 50px rgba(0, 0, 0, 0.3);
   height: 100vh;
   width: min(var(--aside-width), 100vw);
+  max-width: 30rem;
   position: fixed;
-  right: calc(-1 * var(--aside-width));
+  right: calc(-1 * min(var(--aside-width), 100vw));
   top: 0;
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -161,11 +162,12 @@ img {
     position: sticky;
     bottom: 0;
     z-index: 2;
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
-    background: #fff;
-    border-top: 1px solid rgba(42, 42, 42, 0.12);
+    padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+    background: var(--ed-color-paper, #fff);
+    border-top: 1px solid color-mix(in srgb, var(--ed-color-ink, #101010) 10%, transparent);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
   }
 
   .cm-cart-checkout {
@@ -283,7 +285,7 @@ img {
 /* reveal aside — desktop slide from right */
 @media (min-width: 768px) {
   .overlay.expanded aside {
-    transform: translateX(calc(var(--aside-width) * -1));
+    transform: translateX(calc(-1 * min(var(--aside-width), 100vw)));
   }
 }
 
@@ -377,7 +379,7 @@ button.reset:hover:not(:has(> *)) {
 */
 .cart-main {
   height: 100%;
-  width: auto;
+  width: 100%;
 }
 
 .cart-main--aside {
@@ -385,6 +387,7 @@ button.reset:hover:not(:has(> *)) {
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  width: 100%;
   overflow: hidden;
 }
 
@@ -393,6 +396,7 @@ button.reset:hover:not(:has(> *)) {
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  width: 100%;
 }
 
 .cart-aside-body {
@@ -434,7 +438,7 @@ button.reset:hover:not(:has(> *)) {
 
 .cart-summary-aside {
   position: relative;
-  width: auto;
+  width: 100%;
 }
 
 .cart-line-quantity {

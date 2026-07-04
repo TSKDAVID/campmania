@@ -88,7 +88,7 @@ export function CartMain({
 
   return (
     <section
-      className={`cart-main${isAside ? ' cart-main--aside' : ''}${
+      className={`cart-main w-full${isAside ? ' cart-main--aside' : ''}${
         withDiscount ? ' with-discount' : ''
       }`}
       aria-label={layout === 'page' ? 'Cart page' : 'Cart drawer'}
@@ -96,14 +96,14 @@ export function CartMain({
       <CartEmpty hidden={linesCount} layout={layout} />
 
       {linesCount ? (
-        <div className={`cart-details${isAside ? ' cart-details--aside' : ''}`}>
+        <div className={`cart-details w-full${isAside ? ' cart-details--aside' : ''}`}>
           {isAside ? (
             <div className="cm-cart-aside">
               <div className="cm-cart-aside-scroll">
-                <section className="cm-cart-aside-panel" aria-labelledby="cart-lines">
-                  <p id="cart-lines" className="cm-cart-aside-section-label">
+                <section className="cm-cart-aside-panel" aria-labelledby="cart-lines-heading">
+                  <h4 id="cart-lines-heading" className="cm-cart-aside-section-label">
                     {tr.cart.itemsSection}
-                  </p>
+                  </h4>
                   <ul className="cm-cart-lines cm-cart-lines--aside">
                     {visibleLines.map((line) => (
                       <CartLineItem
