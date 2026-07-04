@@ -137,32 +137,34 @@ export function CartSummary({
 
       {!isAside ? securityPanel : null}
 
-      <CartCheckoutActions
-        checkoutUrl={cart?.checkoutUrl}
-        label={tr.cart.checkout}
-        allowed={checkoutGate.allowed}
-        layout={layout}
-        hideBlockedHint={
-          isAside &&
-          (checkoutGate.reason === 'choose_path' ||
-            checkoutGate.reason === 'kyc_pending')
-        }
-        blockedReason={
-          !checkoutGate.allowed
-            ? checkoutGate.reason === 'choose_path'
-              ? tr.kyc.choosePath
-              : checkoutGate.reason === 'kyc_pending'
-                ? tr.kyc.verificationPending
-                : checkoutGate.reason === 'blocked'
-                  ? tr.kyc.blockedBody
-                  : null
-            : null
-        }
-      />
+      <div className={isAside ? 'cm-cart-aside-actions' : undefined}>
+        <CartCheckoutActions
+          checkoutUrl={cart?.checkoutUrl}
+          label={tr.cart.checkout}
+          allowed={checkoutGate.allowed}
+          layout={layout}
+          hideBlockedHint={
+            isAside &&
+            (checkoutGate.reason === 'choose_path' ||
+              checkoutGate.reason === 'kyc_pending')
+          }
+          blockedReason={
+            !checkoutGate.allowed
+              ? checkoutGate.reason === 'choose_path'
+                ? tr.kyc.choosePath
+                : checkoutGate.reason === 'kyc_pending'
+                  ? tr.kyc.verificationPending
+                  : checkoutGate.reason === 'blocked'
+                    ? tr.kyc.blockedBody
+                    : null
+              : null
+          }
+        />
 
-      {layout === 'aside' && checkoutGate.allowed ? (
-        <p className="cm-cart-aside-note">{tr.cart.deliveryNote}</p>
-      ) : null}
+        {isAside ? (
+          <p className="cm-cart-aside-note">{tr.cart.deliveryNote}</p>
+        ) : null}
+      </div>
     </div>
   );
 }
